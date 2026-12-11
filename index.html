@@ -5,2185 +5,682 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Orlando 2026 • Thalis & Luana (Roteiro, Mochila, Uber & Orçamento)</title>
+  <title>Viagem USA 2026 • Thalis & Luana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --emerald: #059669;
-      --emerald-soft: #ecfdf5;
-      --amber: #d97706;
-      --amber-soft: #fffbeb;
-      --rose: #e11d48;
-      --rose-soft: #fff1f2;
-      --purple: #7c3aed;
-      --purple-soft: #f5f3ff;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      --radius: 16px;
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 92px;
-      line-height: 1.45;
-    }
-
-    /* QuickLook / Read-only Warning Banner */
-    #quicklook-banner {
-      display: none;
-      background: #fef2f2;
-      border-bottom: 2px solid #ef4444;
-      color: #991b1b;
-      padding: 12px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
-    }
-
-    /* Top App Header */
-    .topbar {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #fff;
-      padding: 16px 16px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.18);
-    }
-    .topbar-row {
-      max-width: 980px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .brand-title {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-sub {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-    .sync-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .sync-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-      color: #e2e8f0;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      border: 1px solid rgba(255,255,255,0.16);
-    }
-    .sync-pill.online {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.45);
-    }
-    .sync-pill.syncing {
-      background: rgba(59, 130, 246, 0.25);
-      color: #93c5fd;
-      border-color: rgba(59, 130, 246, 0.45);
-    }
-    .sync-pill.error {
-      background: rgba(244, 63, 94, 0.25);
-      color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.45);
-    }
-    .btn-header {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-header:active { transform: scale(0.97); }
-
-    /* Container */
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 14px 14px 24px;
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-      z-index: 50;
-      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
-    }
-    .nav-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 6px 4px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-    .nav-btn .nav-icon { font-size: 19px; line-height: 1; }
-    .nav-btn.active {
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    /* Cards & Utilities */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-    .section-title {
-      font-size: 15px;
-      font-weight: 800;
-      margin: 0 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .badge-blue { background: var(--accent-soft); color: var(--accent); }
-    .badge-green { background: var(--emerald-soft); color: var(--emerald); }
-    .badge-amber { background: var(--amber-soft); color: var(--amber); }
-    .badge-rose { background: var(--rose-soft); color: var(--rose); }
-    .badge-purple { background: var(--purple-soft); color: var(--purple); }
-    .badge-gray { background: #f1f5f9; color: #475569; }
-
-    /* Spotlight Now Card */
-    .now-card {
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.25);
-    }
-    .now-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #bfdbfe;
-      margin-bottom: 4px;
-    }
-    .now-title {
-      font-size: 17px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-    .now-meta {
-      font-size: 12px;
-      color: #dbeafe;
-      margin-bottom: 12px;
-    }
-    .now-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Buttons */
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.08s ease;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-success { background: var(--emerald); color: #fff; }
-    .btn-white { background: #fff; color: #1e3a8a; }
-    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .btn-ghost { background: #f1f5f9; color: #334155; }
-    .btn-danger { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
-    .btn-block { width: 100%; }
-
-    /* Filter Chips */
-    .chips-scroll {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .chips-scroll::-webkit-scrollbar { display: none; }
-    .chip {
-      white-space: nowrap;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    /* Progress Bar */
-    .progress-wrap {
-      background: #e2e8f0;
-      border-radius: 999px;
-      height: 8px;
-      overflow: hidden;
-      margin: 8px 0;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--emerald);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    /* Accordion Schedule Cards */
-    .step-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 10px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-      transition: border-color 0.15s ease;
-    }
-    .step-card.done {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-    }
-    .step-card.done .step-title {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-    .step-header {
-      padding: 13px 14px;
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-      cursor: pointer;
-    }
-    .step-check-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      border: 2px solid #cbd5e1;
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      flex-shrink: 0;
-      cursor: pointer;
-      margin-top: 1px;
-    }
-    .step-card.done .step-check-btn {
-      background: var(--emerald);
-      border-color: var(--emerald);
-      color: #fff;
-    }
-    .step-main { flex: 1; min-width: 0; }
-    .step-top-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
-    .step-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 3px;
-    }
-    .step-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .step-chevron {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 8px;
-      border-radius: 8px;
-      flex-shrink: 0;
-      align-self: center;
-    }
-    .step-body {
-      border-top: 1px solid var(--border);
-      background: var(--surface-alt);
-      padding: 14px;
-      font-size: 13px;
-    }
-    .detail-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      color: #334155;
-    }
-    .detail-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    /* Checklist items */
-    .chk-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .chk-item:last-child { border-bottom: none; }
-    .chk-item.done .chk-label {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-    .chk-box {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      border: 2px solid #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      flex-shrink: 0;
-      background: #fff;
-    }
-    .chk-item.done .chk-box {
-      background: var(--emerald);
-      border-color: var(--emerald);
-      color: #fff;
-    }
-
-    /* Grid KPIs */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (min-width: 680px) {
-      .kpi-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
-      .kpi-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    }
-    .kpi-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
-    .kpi-box.clickable {
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .kpi-box.clickable:hover { border-color: var(--accent); }
-    .kpi-box.selected {
-      border: 2px solid var(--accent);
-      background: var(--accent-soft);
-    }
-    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); }
-    .kpi-val { font-size: 18px; font-weight: 800; margin: 3px 0; color: var(--text); }
-    .kpi-sub { font-size: 11px; color: var(--text-muted); }
-
-    /* Forms */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 640px) {
-      .form-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .input, .select, .textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-    }
-    .textarea { min-height: 74px; resize: vertical; }
-
-    /* Expense Row */
-    .exp-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 12px 14px;
-      margin-bottom: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .exp-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
-    .exp-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-    .exp-right { text-align: right; flex-shrink: 0; }
-    .exp-usd { font-size: 15px; font-weight: 800; color: var(--text); }
-    .exp-brl { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: #fff;
-      border-radius: 18px;
-      max-width: 540px;
-      width: 100%;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .modal-close {
-      background: #f1f5f9;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* Toast */
-    #toast {
-      position: fixed;
-      top: 74px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: #0f172a;
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 120;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
-      white-space: nowrap;
-    }
-    #toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f1f5f9; color: #0f172a; padding-bottom: 92px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card-done { opacity: 0.68; background-color: #f8fafc; }
+    .card-done .step-title { text-decoration: line-through; color: #64748b; }
   </style>
 </head>
 <body>
 
-  <div id="quicklook-banner">
-    ⚠️ Você abriu este arquivo no modo de visualização rápida (somente leitura) do app Arquivos. Para salvar suas marcações e sincronizar ao vivo, abra pelo link do <strong>Netlify</strong> no <strong>Safari</strong>.
-  </div>
-
-  <div id="toast">Salvo!</div>
-
-  <header class="topbar">
-    <div class="topbar-row">
+  <!-- HEADER FIXO -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div>
-        <div class="brand-title">🇺🇸 Orlando 2026 • Thalis & Luana</div>
-        <div class="brand-sub" id="header-subtitle">19/12/2026 a 06/01/2027 • Cloud Sync Firebase Ativo</div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold tracking-tight">🇺🇸 Viagem USA 2026</h1>
+          <span class="text-[11px] bg-blue-600/30 border border-blue-400/40 text-blue-200 px-2 py-0.5 rounded-full font-medium">CQQGMH</span>
+        </div>
+        <p class="text-xs text-slate-300">Thalis & Luana • 18/12 a 22/12 (Ida + Orlando)</p>
       </div>
-      <div class="sync-controls">
-        <span id="sync-status-pill" class="sync-pill syncing">⏳ Conectando...</span>
-        <button class="btn-header" data-action="open-sync-modal">🔄 Backup / Sync</button>
+      <div class="flex items-center gap-2">
+        <div id="syncBadge" class="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="syncText">Conectando...</span>
+        </div>
+        <button onclick="openBackupModal()" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1.5 rounded-lg transition">
+          Backup / Sync
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA DE PROGRESSO -->
+    <div class="bg-slate-800/90 border-t border-slate-700/80 px-4 py-2">
+      <div class="max-w-3xl mx-auto">
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span id="progressLabel" class="font-semibold text-emerald-400">0 / 29 etapas (0%)</span>
+          <span id="nextStepLabel" class="text-slate-300 truncate max-w-[62%]">👉 Próxima: #1 Checklist Final & Saída de Casa</span>
+        </div>
+        <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+          <div id="progressBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <!-- TAB 1: ROTEIRO -->
-    <section id="tab-roteiro" class="tab-pane active"></section>
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="max-w-3xl mx-auto px-3 pt-3">
 
-    <!-- TAB 2: MOCHILA -->
-    <section id="tab-mochila" class="tab-pane"></section>
+    <!-- AVISO DE ATUALIZAÇÃO SE A SALA AINDA ESTIVER COM A VERSÃO ANTIGA -->
+    <div id="upgradeBanner" class="hidden mb-3 bg-amber-50 border border-amber-300 rounded-xl p-3 flex items-center justify-between gap-2 shadow-xs">
+      <div class="text-xs text-amber-900">
+        <b>Nova versão disponível!</b> Sua nuvem ainda está com o roteiro antigo (sem Goiânia e Salas VIP de Viracopos).
+      </div>
+      <button onclick="resetAllData()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-lg whitespace-nowrap">
+        Atualizar (29 Etapas)
+      </button>
+    </div>
 
-    <!-- TAB 3: UBER -->
-    <section id="tab-uber" class="tab-pane"></section>
+    <!-- ABA 1: ROTEIRO -->
+    <section id="tab-roteiro" class="space-y-3">
+      <!-- Filtros de Dia + Expandir Todos -->
+      <div class="flex items-center justify-between gap-2">
+        <div id="dayFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+          <button onclick="setDayFilter('all')" data-day="all" class="day-pill active px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white whitespace-nowrap shadow-sm">Todos (29)</button>
+          <button onclick="setDayFilter('18/12')" data-day="18/12" class="day-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">18/12 Ida & VCP</button>
+          <button onclick="setDayFilter('19/12')" data-day="19/12" class="day-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">19/12 VCP → MCO</button>
+          <button onclick="setDayFilter('20/12')" data-day="20/12" class="day-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">20/12 Universal</button>
+          <button onclick="setDayFilter('21/12')" data-day="21/12" class="day-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">21/12 Magic Kingdom</button>
+          <button onclick="setDayFilter('22/12')" data-day="22/12" class="day-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">22/12 Saída</button>
+        </div>
+        <button onclick="toggleExpandAll()" id="expandAllBtn" class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg whitespace-nowrap">
+          Expandir Todos
+        </button>
+      </div>
 
-    <!-- TAB 4: ORÇAMENTO -->
-    <section id="tab-orcamento" class="tab-pane"></section>
+      <!-- Card Resumo Salas VIP -->
+      <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-xl p-3.5 shadow-sm border border-slate-700 text-xs space-y-1.5">
+        <div class="font-bold text-amber-300 flex items-center justify-between">
+          <span>💳 Estratégia Salas VIP — Viracopos (VCP)</span>
+          <span class="text-[10px] bg-white/10 px-2 py-0.5 rounded">3 Malas direto p/ MCO</span>
+        </div>
+        <p class="text-slate-200 leading-relaxed">
+          • <b>Madrugada (Área Doméstica 24h):</b> <b>The Lounge Viracopos</b> (mezanino doméstico) via <b>LoungeKey — RecargaPay Titan Black</b> (2 acessos: Thalis + Luana, limite 4h).<br/>
+          • <b>Manhã após 07h00 (Área Internacional):</b> <b>BRT Lounge</b> via <b>Visa Airport Companion — Azul Itaú Visa Infinite</b> (2 acessos para café da manhã; Lounge Azul em reforma).
+        </p>
+      </div>
+
+      <div id="itineraryList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ABA 2: UBER & ENDEREÇOS -->
+    <section id="tab-uber" class="hidden space-y-3">
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-sm font-bold text-slate-900">🚗 Deslocamentos & Endereços para Copiar</h2>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Est. Orlando: US$ 119–158</span>
+        </div>
+        <p class="text-xs text-slate-600">Toque em <b>Copiar Origem</b> ou <b>Copiar Destino</b> para colar direto no Uber/Lyft. Lembre-se: <b>Comfort/Black</b> em GYN e <b>UberXL</b> em MCO por conta das <b>3 malas de 23 kg</b>.</p>
+      </div>
+      <div id="uberList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ABA 3: MOCHILA & PRÉ-VOO -->
+    <section id="tab-mochila" class="hidden space-y-3">
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
+        <h2 class="text-sm font-bold text-slate-900 mb-2">🎒 Checklist Pré-Voo, Compras & Mochila</h2>
+        <div class="flex gap-2">
+          <select id="newCheckCat" class="text-xs border border-slate-300 rounded-lg px-2 py-2 bg-slate-50 font-medium">
+            <option value="previo">💳 Pré-Voo & VIP</option>
+            <option value="walmart">🛒 Walmart (19/12)</option>
+            <option value="universal">🌎 Universal (20/12)</option>
+            <option value="disney">🏰 Disney (21/12)</option>
+          </select>
+          <input id="newCheckInput" type="text" placeholder="Adicionar item ao checklist..." class="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" />
+          <button onclick="addCheckItem()" class="bg-blue-600 text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-blue-700">Add</button>
+        </div>
+      </div>
+      <div id="checklistContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ABA 4: ORÇAMENTO -->
+    <section id="tab-orcamento" class="hidden space-y-3">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Lançado (USD)</div>
+          <div id="totalUsd" class="text-xl font-extrabold text-slate-900 mt-0.5">US$ 0,00</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Previsto Uber+Walmart: ~US$ 178</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Lançado (BRL)</div>
+          <div id="totalBrl" class="text-xl font-extrabold text-emerald-700 mt-0.5">R$ 0,00</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Uber GYN, lanches, taxas</div>
+        </div>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
+        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">+ Registrar Novo Gasto</h3>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="expDesc" type="text" placeholder="Ex: UberXL MCO" class="col-span-2 text-xs border border-slate-300 rounded-lg px-3 py-2" />
+          <select id="expCurr" class="text-xs border border-slate-300 rounded-lg px-2 py-2 bg-slate-50 font-semibold">
+            <option value="USD">US$ (Dólar)</option>
+            <option value="BRL">R$ (Real)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="expVal" type="number" step="0.01" placeholder="Valor (ex: 36.00)" class="col-span-2 text-xs border border-slate-300 rounded-lg px-3 py-2" />
+          <button onclick="addExpense()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg py-2">Salvar</button>
+        </div>
+      </div>
+
+      <div id="expenseList" class="space-y-2"></div>
+    </section>
+
   </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-action="switch-tab" data-tab="roteiro">
-      <span class="nav-icon">📋</span>
-      <span>Roteiro</span>
-    </button>
-    <button class="nav-btn" data-action="switch-tab" data-tab="mochila">
-      <span class="nav-icon">🎒</span>
-      <span>Mochila</span>
-    </button>
-    <button class="nav-btn" data-action="switch-tab" data-tab="uber">
-      <span class="nav-icon">🚗</span>
-      <span>Uber</span>
-    </button>
-    <button class="nav-btn" data-action="switch-tab" data-tab="orcamento">
-      <span class="nav-icon">💰</span>
-      <span>Orçamento</span>
-    </button>
+  <!-- NAVEGAÇÃO INFERIOR -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-30">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('roteiro')" id="nav-roteiro" class="nav-btn flex flex-col items-center justify-center text-blue-600 font-bold text-xs">
+        <span class="text-lg">🗓️</span>
+        <span>Roteiro</span>
+      </button>
+      <button onclick="switchTab('uber')" id="nav-uber" class="nav-btn flex flex-col items-center justify-center text-slate-500 font-medium text-xs">
+        <span class="text-lg">🚗</span>
+        <span>Uber</span>
+      </button>
+      <button onclick="switchTab('mochila')" id="nav-mochila" class="nav-btn flex flex-col items-center justify-center text-slate-500 font-medium text-xs">
+        <span class="text-lg">🎒</span>
+        <span>Mochila</span>
+      </button>
+      <button onclick="switchTab('orcamento')" id="nav-orcamento" class="nav-btn flex flex-col items-center justify-center text-slate-500 font-medium text-xs">
+        <span class="text-lg">💰</span>
+        <span>Orçamento</span>
+      </button>
+    </div>
   </nav>
 
-  <!-- BACKUP / SYNC MODAL -->
-  <div id="sync-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div>
-          <div style="font-size:16px;font-weight:800;">☁️ Sincronização ao Vivo & Backup</div>
-          <div style="font-size:12px;color:var(--text-muted);">Conectado automaticamente ao seu Firebase Realtime Database</div>
-        </div>
-        <button class="modal-close" data-action="close-sync-modal">✕</button>
+  <!-- MODAL BACKUP / SYNC / RESET -->
+  <div id="backupModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">☁️ Sincronização, Backup & Reset</h3>
+        <button onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
       </div>
 
-      <div class="detail-box" style="background:var(--emerald-soft);border-color:#a7f3d0;">
-        <div style="font-size:12px;font-weight:800;color:#065f46;margin-bottom:4px;">🟢 Banco em Nuvem Pré-Configurado</div>
-        <div style="font-size:12px;color:#047857;word-break:break-all;">
-          <strong>URL:</strong> <span id="modal-fb-url"></span><br/>
-          <strong>Sala:</strong> <span id="modal-fb-room"></span><br/>
-          <strong>Última sincronização:</strong> <span id="modal-last-sync">Aguardando...</span>
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-slate-700">Código da Sala Compartilhada (Firebase)</label>
+        <div class="flex gap-2">
+          <input id="roomCodeInput" type="text" class="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2 font-mono bg-slate-50" />
+          <button onclick="changeRoom()" class="bg-blue-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">Conectar</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button class="btn btn-success btn-sm" data-action="force-sync-now">🔄 Sincronizar Agora</button>
-          <button class="btn btn-outline btn-sm" data-action="copy-magic-link">🔗 Copiar Link Direto</button>
-        </div>
+        <p class="text-[11px] text-slate-500">Use o mesmo código nos dois celulares para sincronizar ao vivo.</p>
       </div>
 
-      <div class="detail-box">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">📥 Cópia Offline Definitiva (.html)</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
-          Baixe uma cópia deste arquivo já contendo todas as suas marcações e gastos embutidos.
-        </div>
-        <button class="btn btn-primary btn-sm btn-block" data-action="download-offline-html">📥 Baixar HTML com Progresso Salvo</button>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="exportBackup()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 px-3 rounded-lg border border-slate-300">
+          📤 Copiar Backup JSON
+        </button>
+        <button onclick="importBackup()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-2.5 px-3 rounded-lg border border-slate-300">
+          📥 Restaurar JSON
+        </button>
       </div>
 
-      <div class="detail-box">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">📋 Transferência Manual (Código JSON)</div>
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <button class="btn btn-ghost btn-sm" style="flex:1;" data-action="copy-state-code">📋 Copiar Código</button>
-          <button class="btn btn-ghost btn-sm" style="flex:1;" data-action="restore-state-code">📥 Restaurar Código</button>
-        </div>
-        <input id="restore-code-input" class="input" placeholder="Cole aqui um código JSON ou link #st=... para restaurar" style="font-size:12px;" />
-      </div>
-
-      <div class="detail-box">
-        <div style="font-size:12px;font-weight:800;margin-bottom:4px;">⚙️ Alterar URL/Configuração Firebase (Opcional)</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">
-          Aceita tanto a URL direta (<code>https://...firebaseio.com</code>) quanto o JSON completo.
-        </div>
-        <textarea id="fb-config-input" class="textarea" style="font-size:12px;min-height:58px;"></textarea>
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="btn btn-primary btn-sm" style="flex:1;" data-action="save-fb-config">☁️ Salvar & Reconectar</button>
-          <button class="btn btn-danger btn-sm" data-action="reset-all-data">🗑️ Zerar Marcações</button>
-        </div>
+      <div class="pt-3 border-t border-slate-200">
+        <button onclick="resetAllData()" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-3 px-4 rounded-xl shadow-sm">
+          🔄 Resetar / Restaurar Roteiro Padrão (29 Etapas)
+        </button>
+        <p class="text-[11px] text-slate-500 mt-1.5 text-center">Zera as marcações e carrega a versão atualizada com a saída de Goiânia e Salas VIP de Viracopos.</p>
       </div>
     </div>
   </div>
 
-  <!-- BUDGET CAPS MODAL -->
-  <div id="caps-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div>
-          <div style="font-size:16px;font-weight:800;">✏️ Ajustar Tetos por Categoria (USD)</div>
-          <div style="font-size:12px;color:var(--text-muted);">Total Aportado: US$ 9.243,13</div>
-        </div>
-        <button class="modal-close" data-action="close-caps-modal">✕</button>
-      </div>
-      <div id="caps-form-fields" class="form-grid" style="margin-bottom:12px;"></div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-primary" style="flex:1;" data-action="save-caps">💾 Salvar Tetos</button>
-        <button class="btn btn-ghost" data-action="reset-caps">Restaurar Padrão</button>
-      </div>
-    </div>
-  </div>
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg z-50"></div>
 
   <script>
-    // =========================================================================
-    // 1. PRE-CONFIGURED FIREBASE REALTIME DATABASE (ZERO-CONFIG LIVE SYNC)
-    // =========================================================================
-    const DEFAULT_FIREBASE_URL = "https://viagem-usa-default-rtdb.firebaseio.com";
-    const DEFAULT_PROJECT_ID = "viagem-usa";
-    const DEFAULT_ROOM_ID = "thalis-luana-orlando-2026";
-    const EXCHANGE_RATE = 5.604295198925672;
-    const TOTAL_APORTADO_USD = 9243.13;
-    const TOTAL_APORTADO_BRL = 51801.23;
+    const INITIAL_DATA = {
+      steps: [
+        // DIA 18/12 - IDA & VIRACOPOS MADRUGADA
+        { id: 1, day: "18/12", dateLabel: "18/12 (Sex)", time: "15:30 – 16:30", place: "Casa (Goiânia)", title: "Checklist Final, Cachorros & Saída de Casa", detail: "Conferir passaportes com visto válido, QR Code LoungeKey (RecargaPay Titan), Visa Airport Companion (Azul Infinite), seguro viagem, rotina/cuidados dos cachorros e alarme. Chamar Uber Comfort ou Black às 16:30 (3 malas de 23 kg + 2 mochilas).", copyAddr: "Aeroporto Internacional de Goiânia - Santa Genoveva, Alameda 4, s/n, Goiânia - GO", done: false },
+        { id: 2, day: "18/12", dateLabel: "18/12 (Sex)", time: "16:30 – 17:15", place: "Casa (Goiânia) ➔ Aeroporto GYN", title: "Deslocamento para Embarque (Uber Comfort/Black)", detail: "Trajeto até o Aeroporto Santa Genoveva (GYN) com veículo de porta-malas amplo para acomodar as 3 malas grandes de 23 kg + 2 mochilas.", copyAddr: "Aeroporto Internacional de Goiânia - Santa Genoveva, Alameda 4, s/n, Goiânia - GO", done: false },
+        { id: 3, day: "18/12", dateLabel: "18/12 (Sex)", time: "17:15 – 19:30", place: "Aeroporto Santa Genoveva (GYN)", title: "Check-in Internacional & Despacho das 3 Malas (Azul CQQGMH)", detail: "Apresentar passaportes no balcão da Azul para conferência do visto americano e despachar as 3 malas de 23 kg, conferindo na etiqueta o destino final Orlando (MCO) sem retirada em VCP. Não gastar acessos VIP em GYN para guardar todos os 4 acessos para VCP.", done: false },
+        { id: 4, day: "18/12", dateLabel: "18/12 (Sex)", time: "19:30 – 21:45", place: "Voo Azul 4567: Goiânia (GYN) ➔ Viracopos (VCP)", title: "1º Trecho Doméstico (Decolagem 20:10)", detail: "Embarque às 19:30 e decolagem às 20:10 rumo a Campinas/Viracopos (pouso previsto ~21:45). Manter casacos, carregador e documentos na mochila de mão.", done: false },
+        { id: 5, day: "18/12", dateLabel: "18/12 (Sex)", time: "22:00 – 06:30", place: "The Lounge Viracopos (Área Doméstica 24h)", title: "Conexão Madrugada, Ducha & Descanso (LoungeKey)", detail: "Ao desembarcar em VCP, NÃO sair para o saguão público — permanecer na área segura doméstica (malas vão direto para MCO). Subir ao mezanino doméstico e entrar na The Lounge Viracopos (24h) usando os 2 acessos gratuitos do LoungeKey (Cartão RecargaPay Titan Mastercard Black) — 1 titular + 1 acompanhante. Buffet, chuveiros com toalhas e descanso (limite 4h/acesso; complementar nas poltronas reservadas do saguão doméstico).", done: false },
 
-    // Embedded offline snapshot placeholder (replaced when user downloads offline HTML)
-    window.__EMBEDDED_STATE__ = null;
+        // DIA 19/12 - MANHÃ VCP, VOO MCO & CHEGADA ORLANDO
+        { id: 6, day: "19/12", dateLabel: "19/12 (Sáb)", time: "06:30 – 07:05", place: "Aeroporto VCP (Embarque Internacional)", title: "Polícia Federal (Imigração) & Raio-X Internacional", detail: "Sair da área doméstica, subir para o Embarque Internacional de Viracopos, passar pelo controle de passaportes da Polícia Federal e raio-X para entrar na área internacional às 07:00 (horário de abertura da sala VIP).", done: false },
+        { id: 7, day: "19/12", dateLabel: "19/12 (Sáb)", time: "07:00 – 09:00", place: "BRT Lounge (Área Internacional VCP)", title: "Café da Manhã VIP antes do Embarque (Visa Airport Companion)", detail: "Entrar na BRT Lounge (funciona 07h–22h; Lounge Azul fechado para reforma) usando os 2 acessos gratuitos do Visa Airport Companion / Dragon Pass (Cartão Azul Itaú Visa Infinite) para café da manhã completo.", done: false },
+        { id: 8, day: "19/12", dateLabel: "19/12 (Sáb)", time: "09:15 – 17:00", place: "Voo Internacional Azul: Viracopos (VCP) ➔ Orlando (MCO)", title: "2º Trecho Internacional (Localizador CQQGMH)", detail: "Embarque às 09:15 rumo a Orlando (MCO). Ajustar o relógio para o fuso da Flórida (-2h em relação a Brasília) e revisar a declaração do casal no app MPC.", done: false },
+        { id: 9, day: "19/12", dateLabel: "19/12 (Sáb)", time: "17:00 – 18:00", place: "Aeroporto MCO (Terminal)", title: "Pouso em Orlando, eSIM & Imigração (MPC)", detail: "Pouso às 17:00. Ativar o eSIM UNI MOBILE no Galaxy S24 Plus (roaming do chip físico desligado), enviar a declaração no app MPC (Mobile Passport Control) para fila rápida da imigração e seguir às esteiras.", done: false },
+        { id: 10, day: "19/12", dateLabel: "19/12 (Sáb)", time: "18:00 – 18:30", place: "Aeroporto MCO (Esteiras)", title: "Retirada das 3 Malas & Pedido do UberXL", detail: "Retirar as 3 malas despachadas de 23 kg + 2 mochilas e solicitar UberXL / Lyft XL no nível de embarque de apps.", copyAddr: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836", done: false },
+        { id: 11, day: "19/12", dateLabel: "19/12 (Sáb)", time: "18:30 – 19:10", place: "MCO ➔ Rosen Inn Lake Buena Vista", title: "Check-in & Guarda das Malas no Quarto", detail: "Trajeto de UberXL (17,3 mi · ~21 min). Fazer check-in, trancar as 3 malas no quarto e agendar o shuttle gratuito de domingo (08h15) para a Universal na recepção.", copyAddr: "8442 Palm Parkway, Orlando, FL 32836", done: false },
+        { id: 12, day: "19/12", dateLabel: "19/12 (Sáb)", time: "19:10 – 20:15", place: "The Florida Mall (Apple Store)", title: "Retirada do iPhone (Sem Malas)", detail: "UberX leve do hotel ao shopping (9,6 mi · ~24 min). Retirar o iPhone na Apple Store (fecha às 21:00) com QR Code e passaporte original.", copyAddr: "The Florida Mall, 8001 S Orange Blossom Trl, Orlando, FL 32809", done: false },
+        { id: 13, day: "19/12", dateLabel: "19/12 (Sáb)", time: "20:15 – 21:15", place: "Walmart Supercenter (John Young Pkwy)", title: "Compras de Água, Isotônicos & Snacks", detail: "UberX curto (2,2 mi · ~10 min, fecha às 23:00). Comprar fardo de água, Gatorade, barras de proteína, snacks, capas de chuva e protetor solar.", copyAddr: "Walmart Supercenter, 8101 S John Young Pkwy, Orlando, FL 32819", done: false },
+        { id: 14, day: "19/12", dateLabel: "19/12 (Sáb)", time: "21:15 – 21:40", place: "Walmart ➔ Rosen Inn Lake Buena Vista", title: "Retorno ao Hotel & Organização da Mochila", detail: "UberX de volta ao hotel (9,8 mi · ~17 min). Deixar a 1 mochila compartilhada pronta para a Universal.", copyAddr: "8442 Palm Parkway, Orlando, FL 32836", done: false },
 
-    // =========================================================================
-    // 2. MASTER DATA: SCHEDULE, BACKPACK, UBER, BUDGET
-    // =========================================================================
-    const SCHEDULE_STEPS = [
-      // DIA 19/12
-      { id: "st_01", dayKey: "19/12", dayLabel: "19/12 • Sáb", time: "17:00", title: "Pouso em Orlando (MCO) & Imigração", venue: "Aeroporto MCO", badge: "Chegada", badgeClass: "badge-blue",
-        summary: "Chegada no voo Azul 4567 (localizador CQQGMH), imigração, retirada de malas e conexão eSIM.",
-        details: "Tenha em mãos passaportes, passagens de retorno (06/01/2027), reserva do Rosen Inn Lake Buena Vista e comprovante financeiro. Ative o chip/eSIM UNI MOBILE ainda no terminal para pedir o Uber." },
-      { id: "st_02", dayKey: "19/12", dayLabel: "19/12 • Sáb", time: "17:45", title: "Check-in & Deixar Malas no Rosen Inn Lake Buena Vista", venue: "8442 Palm Parkway", badge: "Hotel", badgeClass: "badge-purple",
-        summary: "Deslocamento MCO → Hotel (Reserva Decolar 215517364600) e deixar bagagens.",
-        address: "8442 Palm Parkway, Orlando, FL 32836",
-        details: "Check-in liberado desde às 16:00. Deixe as malas grandes no quarto, leve apenas documentos, cartão Revolut/Nomad, código do pedido Apple e mochila leve para sair." },
-      { id: "st_03", dayKey: "19/12", dayLabel: "19/12 • Sáb", time: "18:15", title: "Retirada iPhone 18 Pro Max (Thalis) no Florida Mall", venue: "Apple Store Florida Mall", badge: "Compra Paga", badgeClass: "badge-green",
-        summary: "Retirar o iPhone 18 Pro Max 256GB já pago (US$ 1.389,93) na Apple Store.",
-        address: "8001 S Orange Blossom Trl, Orlando, FL 32809",
-        details: "Apresente o QR Code/e-mail de confirmação da Apple Store e o passaporte do Thalis. Aproveite para conferir o aparelho na hora." },
-      { id: "st_04", dayKey: "19/12", dayLabel: "19/12 • Sáb", time: "19:30", title: "Abastecimento Parques no Walmart Supercenter", venue: "Walmart (Turkey Lake / Vineland)", badge: "Suprimentos", badgeClass: "badge-amber",
-        summary: "Comprar água, isotônicos, snacks, capas de chuva e café da manhã para os 2 dias de parque.",
-        address: "8990 Turkey Lake Rd, Orlando, FL 32819",
-        details: "Economia gigante frente aos preços dentro dos parques: compre fardo de água, Gatorade, barrinhas/salgadinhos para mochila, capas de chuva descartáveis (ponchos) e itens de café da manhã no quarto. Use o botão na aba Mochila para lançar ~US$ 40 no orçamento." },
-      { id: "st_05", dayKey: "19/12", dayLabel: "19/12 • Sáb", time: "21:00", title: "Retorno ao Hotel & Preparar Mochila Universal", venue: "Rosen Inn Lake Buena Vista", badge: "Preparação", badgeClass: "badge-gray",
-        summary: "Jantar leve, carregar powerbank INIU 20000mAh e separar roupa/mochila para 20/12.",
-        details: "Deixe tudo pronto antes de dormir para sair às 07:45 rumo à Universal (Islands of Adventure abre às 09:00)." },
+        // DIA 20/12 - UNIVERSAL
+        { id: 15, day: "20/12", dateLabel: "20/12 (Dom)", time: "08:15 – 09:00", place: "Rosen Inn ➔ Universal Orlando Resort", title: "Shuttle Gratuito do Hotel", detail: "Embarque pontual às 08h15 no shuttle agendado (levar apenas 1 mochila pequena compartilhada). Desembarque no hub do CityWalk.", done: false },
+        { id: 16, day: "20/12", dateLabel: "20/12 (Dom)", time: "09:00 – 13:30", place: "Islands of Adventure (Manhã)", title: "Hagrid's, VelociCoaster & Hogsmeade", detail: "Ir direto para Hagrid's Motorbike Adventure e Jurassic World VelociCoaster (lockers gratuitos). Explorar Hogsmeade e almoçar cedo.", done: false },
+        { id: 17, day: "20/12", dateLabel: "20/12 (Dom)", time: "13:30 – 17:15", place: "Hogwarts Express ➔ Universal Studios", title: "Beco Diagonal, Gringotts & Atrações", detail: "Pegar o Hogwarts Express (Park-to-Park) para King's Cross / Beco Diagonal, Escape from Gringotts, Revenge of the Mummy e Bourne Stuntacular.", done: false },
+        { id: 18, day: "20/12", dateLabel: "20/12 (Dom)", time: "17:15 – 19:30", place: "Universal Studios & Islands (Natal)", title: "Holiday Parade (17h30) & Castelo de Hogwarts", detail: "Assistir à Universal's Holiday Parade featuring Macy's (17h30), Grinchmas Who-liday Spectacular e The Magic of Christmas at Hogwarts Castle ao anoitecer.", done: false },
+        { id: 19, day: "20/12", dateLabel: "20/12 (Dom)", time: "19:30 – 22:30", place: "Universal CityWalk", title: "Jantar & Passeio Pós-Parque", detail: "Jantar e passear no CityWalk após o fechamento dos parques (21h00), evitando tarifa dinâmica e filas de carros.", done: false },
+        { id: 20, day: "20/12", dateLabel: "20/12 (Dom)", time: "22:30 – 23:00", place: "Universal CityWalk ➔ Rosen Inn", title: "Retorno ao Hotel (UberX)", detail: "Solicitar UberX no ponto de pick-up do CityWalk de volta ao Rosen Inn.", copyAddr: "8442 Palm Parkway, Orlando, FL 32836", done: false },
 
-      // DIA 20/12
-      { id: "st_06", dayKey: "20/12", dayLabel: "20/12 • Dom", time: "07:45", title: "Saída Uber → Universal Orlando Resort", venue: "Universal CityWalk", badge: "Transporte", badgeClass: "badge-blue",
-        summary: "Chegar no CityWalk por volta de 08:15 para passar pela segurança antes da abertura.",
-        address: "6000 Universal Blvd, Orlando, FL 32819",
-        details: "Use a mochila compacta (cabe nos lockers gratuitos pequenos). Vá direto para a fila do Islands of Adventure (abertura 09:00)." },
-      { id: "st_07", dayKey: "20/12", dayLabel: "20/12 • Dom", time: "09:00", title: "Islands of Adventure: Hagrid's & VelociCoaster", venue: "Islands of Adventure", badge: "Prioridade Máxima", badgeClass: "badge-rose",
-        summary: "Correr na abertura para Hagrid's Magical Creatures Motorbike Adventure e Jurassic World VelociCoaster.",
-        details: "Ambas exigem guardar mochilas nos lockers gratuitos da entrada da fila (objetos metálicos/bolsos vazios na VelociCoaster, com detector de metais). Na sequência, faça Harry Potter and the Forbidden Journey dentro do Castelo de Hogwarts." },
-      { id: "st_08", dayKey: "20/12", dayLabel: "20/12 • Dom", time: "12:15", title: "Almoço & Marvel Super Hero Island (Hulk / Spider-Man)", venue: "Islands of Adventure", badge: "Atrações", badgeClass: "badge-blue",
-        summary: "Almoço rápido no parque + Incredible Hulk Coaster e The Amazing Adventures of Spider-Man.",
-        details: "Use a fila Single Rider se as filas regulares passarem de 60 min (exceto se quiserem ir lado a lado). Hulk também possui lockers gratuitos obrigatórios antes da fila." },
-      { id: "st_09", dayKey: "20/12", dayLabel: "20/12 • Dom", time: "14:15", title: "Hogwarts Express (Hogsmeade → King's Cross)", venue: "Ingresso Park-to-Park", badge: "Transição", badgeClass: "badge-purple",
-        summary: "Travessia de trem entre Islands of Adventure e Universal Studios Florida.",
-        details: "Tenha os dois ingressos Park-to-Park em mãos na estação de Hogsmeade. A experiência visual na cabine muda nos dois sentidos!" },
-      { id: "st_10", dayKey: "20/12", dayLabel: "20/12 • Dom", time: "15:00", title: "Universal Studios: Gringotts, Mummy & Bourne Stuntacular", venue: "Universal Studios Florida", badge: "Atrações", badgeClass: "badge-blue",
-        summary: "Beco Diagonal (Escape from Gringotts), Revenge of the Mummy e show The Bourne Stuntacular.",
-        details: "Gringotts e Mummy têm lockers gratuitos na entrada da fila. Aproveite para ver o dragão cuspir fogo no Beco Diagonal a cada 10 minutos." },
-      { id: "st_11", dayKey: "20/12", dayLabel: "20/12 • Dom", time: "17:30", title: "Universal's Holiday Parade featuring Macy's", venue: "Universal Studios Florida", badge: "Especial Natal", badgeClass: "badge-green",
-        summary: "Desfile natalino com balões gigantes da Macy's, Minions, Shrek, Madagascar e Papai Noel.",
-        details: "Garanta um lugar na calçada da área de New York ou Hollywood por volta de 17:10." },
-      { id: "st_12", dayKey: "20/12", dayLabel: "20/12 • Dom", time: "19:15", title: "Volta ao Islands: Grinchmas & Castelo de Hogwarts Natalino", venue: "Islands of Adventure", badge: "Encerramento", badgeClass: "badge-purple",
-        summary: "Retorno pelo Hogwarts Express para ver The Magic of Christmas at Hogwarts Castle.",
-        details: "As projeções de Natal no Castelo de Hogwarts acontecem continuamente ao anoitecer até o fechamento do parque às 21:00. Depois, Uber de volta ao Rosen Inn." },
+        // DIA 21/12 - MAGIC KINGDOM
+        { id: 21, day: "21/12", dateLabel: "21/12 (Seg)", time: "07:35 – 08:25", place: "Rosen Inn ➔ Magic Kingdom (TTC)", title: "UberX Antecipado & Travessia Monorail", detail: "Sair de UberX até o Transportation & Ticket Center (TTC) e pegar o Monorail/Ferryboat para chegar aos portões antes da abertura às 09h00.", copyAddr: "Transportation and Ticket Center, 1180 Seven Seas Dr, Lake Buena Vista, FL 32830", done: false },
+        { id: 22, day: "21/12", dateLabel: "21/12 (Seg)", time: "09:00 – 13:00", place: "Magic Kingdom (Manhã)", title: "TRON, Seven Dwarfs & Space Mountain", detail: "Aproveitar a primeira hora em TRON Lightcycle / Run, Seven Dwarfs Mine Train, Space Mountain e Peter Pan's Flight (Tiana's Bayou Adventure e Carousel of Progress indisponíveis).", done: false },
+        { id: 23, day: "21/12", dateLabel: "21/12 (Seg)", time: "13:00 – 17:30", place: "Magic Kingdom (Tarde)", title: "Jingle Cruise, Pirates & Festival of Fantasy", detail: "Almoço, Jingle Cruise (edição de Natal), Pirates of the Caribbean, Haunted Mansion e parada Festival of Fantasy.", done: false },
+        { id: 24, day: "21/12", dateLabel: "21/12 (Seg)", time: "17:30 – 21:30", place: "Magic Kingdom (Noite — Fogos)", title: "Frozen Holiday Surprise & Happily Ever After", detail: "Assistir ao Frozen Holiday Surprise no Castelo da Cinderela e aos fogos Happily Ever After.", done: false },
+        { id: 25, day: "21/12", dateLabel: "21/12 (Seg)", time: "21:30 – 23:00", place: "Magic Kingdom (Reta Final)", title: "Últimas Atrações & Fotos na Main Street", detail: "Repetir atrações favoritas com fila menor e tirar fotos na Main Street U.S.A. até o fechamento às 23h00.", done: false },
+        { id: 26, day: "21/12", dateLabel: "21/12 (Seg)", time: "23:00 – 23:35", place: "Contemporary Resort ➔ Rosen Inn", title: "Saída Expressa (Caminhada 8 min + UberX)", detail: "Caminhar 8 min pela passarela até o Disney's Contemporary Resort e pedir UberX na recepção, fugindo da multidão do Monorail/TTC.", copyAddr: "Disney's Contemporary Resort, 4600 North World Drive, Orlando, FL 32830", done: false },
 
-      // DIA 21/12
-      { id: "st_13", dayKey: "21/12", dayLabel: "21/12 • Seg", time: "07:45", title: "Saída Uber → Disney Magic Kingdom (TTC)", venue: "Ticket & Transportation Center", badge: "Transporte", badgeClass: "badge-blue",
-        summary: "Chegada antecipada ao TTC para pegar Monorail ou Ferryboat até a entrada do Magic Kingdom.",
-        address: "1180 Seven Seas Dr, Lake Buena Vista, FL 32830",
-        details: "O Uber deixa no Transportation and Ticket Center (TTC). De lá, pegue o Monorail Express ou o Ferryboat (10–15 min) até os portões do Magic Kingdom." },
-      { id: "st_14", dayKey: "21/12", dayLabel: "21/12 • Seg", time: "09:00", title: "Abertura Magic Kingdom: Seven Dwarfs & Tron", venue: "Fantasyland / Tomorrowland", badge: "Prioridade Máxima", badgeClass: "badge-rose",
-        summary: "Seven Dwarfs Mine Train logo na abertura + TRON Lightcycle / Run e Space Mountain.",
-        details: "No Magic Kingdom você pode levar a mochila na maioria das atrações, exceto na TRON Lightcycle / Run, que possui lockers gratuitos integrados dentro da fila." },
-      { id: "st_15", dayKey: "21/12", dayLabel: "21/12 • Seg", time: "12:15", title: "Almoço & Clássicos (Peter Pan, Haunted Mansion, Pirates)", venue: "Magic Kingdom", badge: "Atrações", badgeClass: "badge-blue",
-        summary: "Almoço rápido (Columbia Harbour House ou Cosmic Ray's) + atrações clássicas.",
-        details: "Inclua Jungle Cruise (com decoração natalina Jingle Cruise), Pirates of the Caribbean e Haunted Mansion. Nota: Tiana's Bayou Adventure e Carousel of Progress estão indisponíveis nesta data." },
-      { id: "st_16", dayKey: "21/12", dayLabel: "21/12 • Seg", time: "15:00", title: "Parada Festival of Fantasy & Big Thunder Mountain", venue: "Frontierland / Main Street", badge: "Parada", badgeClass: "badge-amber",
-        summary: "Desfile clássico da tarde pela Frontierland/Main Street seguido de Big Thunder Mountain.",
-        details: "Acompanhe os horários exatos no app My Disney Experience." },
-      { id: "st_17", dayKey: "21/12", dayLabel: "21/12 • Seg", time: "18:15", title: "Frozen Holiday Surprise & Show de Fogos Happily Ever After", venue: "Castelo da Cinderela", badge: "Imperdível", badgeClass: "badge-purple",
-        summary: "Iluminação natalina do Castelo com Elsa/Anna e o espetáculo noturno Happily Ever After.",
-        details: "Posicione-se na Main Street U.S.A. ou no Hub central (frente do castelo) pelo menos 40 minutos antes dos fogos. Como o parque fica aberto até 23:00 (sem festa fechada), aproveite as últimas 2 horas com filas bem menores!" },
-      { id: "st_18", dayKey: "21/12", dayLabel: "21/12 • Seg", time: "22:45", title: "Saída Magic Kingdom → Uber Rosen Inn", venue: "TTC → Rosen Inn", badge: "Retorno", badgeClass: "badge-gray",
-        summary: "Monorail/Ferry de volta ao TTC e Uber para o hotel para descansar e arrumar malas.",
-        details: "Check-out do Rosen Inn na manhã seguinte (22/12 até 11:00)." },
-
-      // DIA 22/12
-      { id: "st_19", dayKey: "22/12", dayLabel: "22/12 • Ter", time: "10:30", title: "Check-out Rosen Inn & Deslocamento para Boca Raton", venue: "Orlando → Boca Raton / Coral Springs", badge: "Viagem Base", badgeClass: "badge-green",
-        summary: "Check-out até 11:00 e viagem para a casa da irmã em Boca Raton / Coral Springs.",
-        details: "A partir de 22/12 vocês estarão na base da família em Boca Raton/Coral Springs usando o carro da irmã na Flórida (custo zero de hospedagem e aluguel de carro!)." },
-      { id: "st_20", dayKey: "22/12", dayLabel: "22/12 • Ter", time: "16:30", title: "Chegada em Boca Raton & Conferência Encomendas Black Friday", venue: "Casa da Irmã (Boca Raton / Coral Springs)", badge: "Base Flórida", badgeClass: "badge-purple",
-        summary: "Conferir todos os pacotes entregues na casa da irmã (Macbook NEO, iPhone Luana, Watch, Ecoshow, etc.).",
-        details: "Confira item a item da lista Black Friday e teste os eletrônicos com calma." },
-
-      // DIAS 23–27/12
-      { id: "st_21", dayKey: "23-27/12", dayLabel: "23 a 27/12", time: "Dia Livre", title: "Compras Outlets (Sawgrass Mills / Boca) & Praias (Deerfield Beach)", venue: "Sul da Flórida", badge: "Compras & Lazer", badgeClass: "badge-amber",
-        summary: "Uso dos US$ 2.500,00 livres para compras (roupas, tênis, perfumes, eletrônicos) e passeios em família.",
-        details: "Principais pontos: Sawgrass Mills (Sunrise), Town Center at Boca Raton, Ross/Marshalls/TJ Maxx, Best Buy e praia em Deerfield Beach / Boca Raton." },
-      { id: "st_22", dayKey: "23-27/12", dayLabel: "23 a 27/12", time: "25/12", title: "Natal em Família em Boca Raton / Coral Springs", venue: "Casa da Irmã", badge: "Natal", badgeClass: "badge-rose",
-        summary: "Celebração de Natal com a irmã e família na Flórida.",
-        details: "Lembre-se de que no dia 25/12 a maioria das lojas e shoppings fecha; dia ideal para ficar em família." },
-      { id: "st_23", dayKey: "23-27/12", dayLabel: "23 a 27/12", time: "Noite", title: "Jogo da NBA: Miami Heat x Sacramento Kings", venue: "Kaseya Center (Miami, FL)", badge: "NBA", badgeClass: "badge-blue",
-        summary: "Assistir ao jogo Miami Heat vs Sacramento Kings em Miami.",
-        address: "601 Biscayne Blvd, Miami, FL 33132",
-        details: "Chegue 1h antes para curtir o aquecimento e a loja oficial do Miami Heat. Orçamento reservado em Parques & Ingressos (US$ 280,00)." },
-
-      // DIAS 28–29/12
-      { id: "st_24", dayKey: "28-29/12", dayLabel: "28 a 29/12", time: "Manhã 28/12", title: "Road Trip Flórida → Atlanta, Geórgia", venue: "Boca Raton → Atlanta, GA", badge: "Road Trip", badgeClass: "badge-blue",
-        summary: "Saída rumo a Atlanta para visitar amigos (28 e 29/12).",
-        details: "Abasteça antes de pegar a I-95 / I-75 Norte. Revezem a direção e façam paradas estratégicas para lanche e combustível." },
-      { id: "st_25", dayKey: "28-29/12", dayLabel: "28 a 29/12", time: "28–29/12", title: "Estadia & Passeios com Amigos em Atlanta", venue: "Atlanta, GA", badge: "Amigos", badgeClass: "badge-green",
-        summary: "Encontro com amigos em Atlanta (Ponce City Market, BeltLine, Centennial Olympic Park).",
-        details: "Separe roupas de frio moderado para Atlanta antes de seguir para as montanhas do Tennessee." },
-
-      // DIAS 30/12–02/01
-      { id: "st_26", dayKey: "30/12-02/01", dayLabel: "30/12 a 02/01", time: "30/12", title: "Viagem Atlanta → Cabana em Pigeon Forge, Tennessee", venue: "Pigeon Forge / Smoky Mountains, TN", badge: "Cabana Quitado", badgeClass: "badge-purple",
-        summary: "Check-in na cabana em Pigeon Forge (hospedagem 100% paga: US$ 468,65).",
-        details: "Passe em um supermercado (Kroger / Publix / Walmart) na chegada em Pigeon Forge para abastecer a cabana para o Réveillon." },
-      { id: "st_27", dayKey: "30/12-02/01", dayLabel: "30/12 a 02/01", time: "31/12", title: "Virada de Ano (Réveillon 2027) nas Smoky Mountains", venue: "Pigeon Forge / Gatlinburg, TN", badge: "Réveillon 2027", badgeClass: "badge-rose",
-        summary: "Passeio em The Island in Pigeon Forge, Gatlinburg SkyPark e celebração de Ano Novo na cabana.",
-        details: "Temperaturas próximas de 0°C: use camadas térmicas, segunda pele, casaco corta-vento/neve e toucas." },
-      { id: "st_28", dayKey: "30/12-02/01", dayLabel: "30/12 a 02/01", time: "01/01", title: "Great Smoky Mountains National Park & Gatlinburg", venue: "Smoky Mountains, TN", badge: "Passeio", badgeClass: "badge-green",
-        summary: "Mirantes das Smoky Mountains, Cades Cove ou Ober Mountain.",
-        details: "Verifique condições das estradas de montanha no inverno antes de subir." },
-      { id: "st_29", dayKey: "30/12-02/01", dayLabel: "30/12 a 02/01", time: "02/01", title: "Check-out Cabana Pigeon Forge → Retorno para Flórida", venue: "Pigeon Forge → Boca Raton", badge: "Retorno Base", badgeClass: "badge-blue",
-        summary: "Saída da cabana em 02/01 (ou 03/01) de volta à casa da irmã em Boca Raton.",
-        details: "Organize as malas separando os eletrônicos e itens de valor que irão na bagagem de mão." },
-
-      // DIAS 03–06/01
-      { id: "st_30", dayKey: "03-06/01", dayLabel: "03 a 06/01", time: "03–05/01", title: "Últimas Compras, Fechamento de Malas & Pesagem", venue: "Boca Raton, FL", badge: "Fechamento", badgeClass: "badge-amber",
-        summary: "Conferir limite de 23 kg nas malas despachadas e 10 kg na mala de mão + mochila.",
-        details: "Lembre-se da regra da alfândega brasileira (cota US$ 1.000 por pessoa + bens de uso pessoal como 1 celular em uso e 1 relógio em uso). Tire caixas volumosas desnecessárias." },
-      { id: "st_31", dayKey: "03-06/01", dayLabel: "03 a 06/01", time: "06/01 Manhã", title: "Deslocamento Boca Raton → Aeroporto de Orlando (MCO)", venue: "Boca Raton → Orlando MCO (~3h15)", badge: "Deslocamento", badgeClass: "badge-blue",
-        summary: "Saída com folga de Boca Raton para Orlando (aprox. 210 milhas / 3h15 pela Florida's Turnpike).",
-        details: "Saia até no máximo 13:30–14:00 para chegar ao MCO com tranquilidade para devolução/desembarque e despacho de bagagens." },
-      { id: "st_32", dayKey: "03-06/01", dayLabel: "03 a 06/01", time: "06/01 • 18:30", title: "Check-in, Despacho de Malas & Segurança TSA no MCO", venue: "Aeroporto Internacional de Orlando (MCO)", badge: "Embarque", badgeClass: "badge-purple",
-        summary: "Check-in voo Azul 8731 (localizador BFB52Y). Powerbanks e notebooks na bagagem de mão!",
-        details: "Nunca despache baterias de lítio ou o powerbank INIU 20000mAh na mala despachada — leve sempre na mochila de mão." },
-      { id: "st_33", dayKey: "03-06/01", dayLabel: "03 a 06/01", time: "06/01 • 21:30", title: "Decolagem MCO → Brasil (Azul 8731)", venue: "Voo Azul 8731", badge: "Voo Volta", badgeClass: "badge-green",
-        summary: "Decolagem às 21:30 de Orlando com 1 conexão rumo a Goiânia.",
-        details: "Boa viagem de volta!" },
-      { id: "st_34", dayKey: "03-06/01", dayLabel: "07/01 • Qui", time: "18:45", title: "Chegada em Goiânia (GYN)", venue: "Aeroporto Santa Genoveva (GYN)", badge: "Casa", badgeClass: "badge-gray",
-        summary: "Pouso final em Goiânia às 18:45 do dia 07/01/2027.",
-        details: "Missão cumprida!" }
-    ];
-
-    const BACKPACK_GROUPS = [
-      {
-        id: "grp_walmart",
-        title: "🛒 Compras Walmart Supercenter (19/12 • 19:30)",
-        subtitle: "Abastecimento para os 2 dias de parques + café da manhã no Rosen Inn",
-        hasBudgetShortcut: true,
-        items: [
-          { id: "bp_w1", text: "Fardo de água mineral (12 ou 24 garrafas 500ml)", note: "Economia de ~US$ 4 por garrafa nos parques" },
-          { id: "bp_w2", text: "Gatorade / isotônicos (6 a 8 garrafas)", note: "Essencial para maratona de caminhada" },
-          { id: "bp_w3", text: "Snacks de mochila (castanhas, barrinhas, salgadinhos, chocolates)", note: "Permitido entrar nos parques Disney e Universal" },
-          { id: "bp_w4", text: "2 Capas de chuva descartáveis (ponchos)", note: "Muito mais barato no Walmart que nos parques" },
-          { id: "bp_w5", text: "Café da manhã no quarto (pães, frios/queijo, frutas, suco/café)", note: "Para ganhar tempo às 07:15 nos dias 20 e 21/12" },
-          { id: "bp_w6", text: "Protetor solar + Band-aid / curativo para bolhas nos pés", note: "Prevenção para 20.000+ passos/dia" }
-        ]
-      },
-      {
-        id: "grp_universal",
-        title: "🎢 Mochila Universal + Islands (20/12)",
-        subtitle: "Regra de ouro: mochila compacta que caiba nos lockers gratuitos pequenos",
-        items: [
-          { id: "bp_u1", text: "2 Passaportes originais + Ingressos Universal Park-to-Park no celular", note: "Obrigatório para trocar de parque no Hogwarts Express" },
-          { id: "bp_u2", text: "Powerbank INIU 20000mAh + cabos USB-C/Lightning", note: "Uso intenso de app e fotos" },
-          { id: "bp_u3", text: "2 Garrafas de água + snacks leves", note: "Refil gratuito de água gelada nos bebedouros" },
-          { id: "bp_u4", text: "Capas de chuva + Óculos de sol + Protetor solar", note: "Importante para atrações que molham" },
-          { id: "bp_u5", text: "Cartão Revolut / Apple Pay + US$ 40 em espécie", note: "Caso precise de algum locker maior" }
-        ]
-      },
-      {
-        id: "grp_disney",
-        title: "🏰 Mochila Disney Magic Kingdom (21/12)",
-        subtitle: "Parque aberto até 23:00 • Mochila vai junto em todas as atrações (exceto Tron)",
-        items: [
-          { id: "bp_d1", text: "Ingressos vinculados no app My Disney Experience + Passaportes", note: "Conferir bateria do celular cheia" },
-          { id: "bp_d2", text: "Casaco leve / moletom dobrável para a noite", note: "Esfria após 19:00 esperando os fogos" },
-          { id: "bp_d3", text: "Powerbank INIU 20000mAh + 2 cabos curtos", note: "Dia longo de 07:45 às 23:00" },
-          { id: "bp_d4", text: "Água, isotônico, snacks e capas de chuva", note: "Fila do Seven Dwarfs e fogos" },
-          { id: "bp_d5", text: "Remédio básico (analgésico / band-aid)", note: "Kit rápido de bolso" }
-        ]
-      },
-      {
-        id: "grp_pendencias",
-        title: "📦 Pendências Black Friday & Compras Brasil",
-        subtitle: "Itens comprados/pendentes para conferir antes e durante a viagem",
-        items: [
-          { id: "bp_p1", text: "Retirar iPhone 18 Pro Max (Thalis) — Apple Store Florida Mall (19/12)", note: "Já pago (US$ 1.389,93)" },
-          { id: "bp_p2", text: "Conferir entrega Smartwatch Apple Watch Series 12", note: "Já pago (US$ 373,43)" },
-          { id: "bp_p3", text: "Conferir entrega Tênis Columbia & Toucas de inverno em Boca Raton", note: "Já pagos (US$ 72,72 + US$ 14,43)" },
-          { id: "bp_p4", text: "Comprar Chinelo & Pilhas no Mercado Livre (Brasil)", note: "Pendência da aba Compras Brasil" },
-          { id: "bp_p5", text: "Ativar plano eSIM UNI MOBILE antes de embarcar em 18/12", note: "Garantir dados assim que pousar em MCO" }
-        ]
-      }
-    ];
-
-    const UBER_TRIPS = [
-      { id: "ub_01", date: "19/12 • 17:30", route: "Aeroporto MCO → Rosen Inn Lake Buena Vista", min: 28, avg: 33, max: 38 },
-      { id: "ub_02", date: "19/12 • 18:05", route: "Rosen Inn → Florida Mall (Apple Store)", min: 14, avg: 16, max: 18 },
-      { id: "ub_03", date: "19/12 • 19:15", route: "Florida Mall → Walmart Supercenter", min: 11, avg: 13, max: 15 },
-      { id: "ub_04", date: "19/12 • 20:45", route: "Walmart Supercenter → Rosen Inn", min: 9, avg: 11, max: 13 },
-      { id: "ub_05", date: "20/12 • 07:45", route: "Rosen Inn → Universal Orlando Resort", min: 11, avg: 13, max: 15 },
-      { id: "ub_06", date: "20/12 • 21:15", route: "Universal Orlando Resort → Rosen Inn", min: 13, avg: 15, max: 17 },
-      { id: "ub_07", date: "21/12 • 07:45", route: "Rosen Inn → Disney Magic Kingdom (TTC)", min: 12, avg: 14, max: 16 },
-      { id: "ub_08", date: "21/12 • 23:00", route: "Disney Magic Kingdom (TTC) → Rosen Inn", min: 14, avg: 16, max: 18 },
-      { id: "ub_09", date: "22/12 • 10:45", route: "Rosen Inn → Ponto Encontro / Embarque Boca Raton", min: 7, avg: 7.5, max: 8 }
-    ];
-
-    const DEFAULT_BUDGET_CAPS = {
-      "Compras": 6974.19,
-      "Alimentação": 950.00,
-      "Hospedagem": 468.65,
-      "Transporte": 350.00,
-      "Parques & Ingressos": 280.00,
-      "Outros": 150.00
+        // DIA 22/12 - SAÍDA BOCA RATON
+        { id: 27, day: "22/12", dateLabel: "22/12 (Ter)", time: "09:30 – 11:00", place: "Rosen Inn Lake Buena Vista", title: "Arrumação das 3 Malas & Check-out (11h00)", detail: "Organizar as compras nas 3 malas de 23 kg, fazer check-out até 11h00 e deixar as malas no guarda-volumes gratuito da recepção.", done: false },
+        { id: 28, day: "22/12", dateLabel: "22/12 (Ter)", time: "11:30 – 16:30", place: "Vineland Outlets / Disney Springs", title: "Compras Finais & Almoço (Sem Malas)", detail: "UberX até o Orlando Vineland Premium Outlets ou Disney Springs para compras finais e almoço tranquilo.", copyAddr: "Orlando Vineland Premium Outlets, 8200 Vineland Ave, Orlando, FL 32821", done: false },
+        { id: 29, day: "22/12", dateLabel: "22/12 (Ter)", time: "17:00 – 18:30", place: "Rosen Inn ➔ Boca Raton / Coral Springs", title: "Encontro com a Irmã & Viagem de Carro", detail: "Retirar as 3 malas no guarda-volumes do Rosen Inn, acomodar tudo no carro da irmã (estacionamento gratuito no hotel) e seguir para o Sul da Flórida.", done: false }
+      ],
+      uberRoutes: [
+        { date: "18/12 (Sex) • 16:30", title: "Casa (Goiânia) ➔ Aeroporto Santa Genoveva (GYN)", car: "Uber Comfort / Black", cost: "R$ 35 – R$ 55", bags: "COM 3 malas de 23 kg + 2 mochilas (porta-malas amplo)", origin: "Casa Goiânia (Setor Residencial)", dest: "Aeroporto Internacional de Goiânia - Santa Genoveva, Alameda 4, s/n, Goiânia - GO" },
+        { date: "19/12 (Sáb) • 18:30", title: "Aeroporto MCO ➔ Rosen Inn Lake Buena Vista", car: "UberXL / Lyft XL", cost: "US$ 32 – US$ 40", bags: "COM 3 malas de 23 kg + 2 mochilas (17,3 mi · ~21 min)", origin: "Orlando International Airport (MCO), 1 Jeff Fuqua Blvd, Orlando, FL 32827", dest: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836" },
+        { date: "19/12 (Sáb) • 19:10", title: "Rosen Inn ➔ The Florida Mall (Apple Store)", car: "UberX / Lyft", cost: "US$ 15 – US$ 20", bags: "Sem malas (trancadas no quarto; 9,6 mi · ~24 min)", origin: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836", dest: "The Florida Mall, 8001 S Orange Blossom Trl, Orlando, FL 32809" },
+        { date: "19/12 (Sáb) • 20:15", title: "The Florida Mall ➔ Walmart Supercenter", car: "UberX / Lyft", cost: "US$ 7 – US$ 10", bags: "Sem malas (2,2 mi · ~10 min)", origin: "The Florida Mall, 8001 S Orange Blossom Trl, Orlando, FL 32809", dest: "Walmart Supercenter, 8101 S John Young Pkwy, Orlando, FL 32819" },
+        { date: "19/12 (Sáb) • 21:15", title: "Walmart Supercenter ➔ Rosen Inn", car: "UberX / Lyft", cost: "US$ 15 – US$ 20", bags: "Com sacolas de compras dos parques (9,8 mi · ~17 min)", origin: "Walmart Supercenter, 8101 S John Young Pkwy, Orlando, FL 32819", dest: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836" },
+        { date: "20/12 (Dom) • 08:15", title: "Rosen Inn ➔ Universal Orlando Resort", car: "Shuttle Gratuito Hotel", cost: "US$ 0,00", bags: "1 mochila pequena compartilhada (agendar no check-in)", origin: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836", dest: "Universal Orlando Resort, 6000 Universal Blvd, Orlando, FL 32819" },
+        { date: "20/12 (Dom) • 22:30", title: "Universal CityWalk ➔ Rosen Inn", car: "UberX / Lyft", cost: "US$ 12 – US$ 16", bags: "1 mochila pequena compartilhada", origin: "Universal CityWalk Orlando, 6000 Universal Blvd, Orlando, FL 32819", dest: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836" },
+        { date: "21/12 (Seg) • 07:35", title: "Rosen Inn ➔ Magic Kingdom (TTC)", car: "UberX / Lyft", cost: "US$ 12 – US$ 16", bags: "1 mochila pequena compartilhada", origin: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836", dest: "Transportation and Ticket Center, 1180 Seven Seas Dr, Lake Buena Vista, FL 32830" },
+        { date: "21/12 (Seg) • 23:00", title: "Disney's Contemporary Resort ➔ Rosen Inn", car: "Caminhada 8m + UberX", cost: "US$ 12 – US$ 16", bags: "Fuga expressa das filas do Monorail/TTC", origin: "Disney's Contemporary Resort, 4600 North World Drive, Orlando, FL 32830", dest: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836" },
+        { date: "22/12 (Ter) • 11:30", title: "Rosen Inn ⇆ Vineland Outlets / Disney Springs", car: "UberX / Lyft", cost: "US$ 14 – US$ 20", bags: "Sem malas (no guarda-volumes do hotel)", origin: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836", dest: "Orlando Vineland Premium Outlets, 8200 Vineland Ave, Orlando, FL 32821" },
+        { date: "22/12 (Ter) • 17:30", title: "Rosen Inn ➔ Boca Raton / Coral Springs", car: "Carro Particular (Irmã)", cost: "US$ 0,00", bags: "COM 3 malas de 23 kg + 2 mochilas", origin: "Rosen Inn Lake Buena Vista, 8442 Palm Parkway, Orlando, FL 32836", dest: "Boca Raton / Coral Springs, FL" }
+      ],
+      checklist: [
+        { id: "c1", cat: "previo", text: "Cadastrar cartão virtual RecargaPay Titan Black no app LoungeKey (gerar QR Code 2 acessos)", done: false },
+        { id: "c2", cat: "previo", text: "Deixar compras internacionais ativas no RecargaPay Titan (pré-autorização LoungeKey)", done: false },
+        { id: "c3", cat: "previo", text: "Conferir 2 acessos no Visa Airport Companion (Azul Itaú Visa Infinite) p/ BRT Lounge", done: false },
+        { id: "c4", cat: "previo", text: "Emitir Seguro Viagem gratuito (Azul Visa Infinite) para Thalis e Luana (PDF offline)", done: false },
+        { id: "c5", cat: "previo", text: "Cadastrar passaportes no app MPC (Mobile Passport Control) antes de sair de Goiânia", done: false },
+        { id: "c6", cat: "previo", text: "Instalar eSIM UNI MOBILE no Galaxy S24 Plus (manter desativado até pousar em MCO)", done: false },
+        { id: "c7", cat: "previo", text: "Kit madrugada VCP na mochila de mão: casaco/moletom, meia extra, fone e carregador", done: false },
+        { id: "c8", cat: "walmart", text: "Água mineral (fardo 12 ou 24 garrafas 500 ml) — ~US$ 5,00", done: false },
+        { id: "c9", cat: "walmart", text: "Isotônicos Gatorade / Powerade (pack 6 ou 8) — ~US$ 7,00", done: false },
+        { id: "c10", cat: "walmart", text: "Barras de proteína / cereais (caixa 6 a 12 un.) — ~US$ 8,50", done: false },
+        { id: "c11", cat: "walmart", text: "Snacks salgados / mix de castanhas individuais — ~US$ 6,50", done: false },
+        { id: "c12", cat: "walmart", text: "Capas de chuva descartáveis (ponchos) + Protetor solar — ~US$ 13,00", done: false },
+        { id: "c13", cat: "universal", text: "Passaportes / IDs + Ingressos Universal Park-to-Park no app", done: false },
+        { id: "c14", cat: "universal", text: "Powerbank carregado + cabo USB-C / Lightning", done: false },
+        { id: "c15", cat: "universal", text: "2 garrafas de água + 2 Gatorades + barras de proteína + snacks", done: false },
+        { id: "c16", cat: "universal", text: "2 casacos leves (para o frio à noite) + capas de chuva", done: false },
+        { id: "c17", cat: "disney", text: "Ingressos Magic Kingdom vinculados no app My Disney Experience", done: false },
+        { id: "c18", cat: "disney", text: "Powerbank carregado + cabo + protetor solar", done: false },
+        { id: "c19", cat: "disney", text: "2 garrafas de água + 2 Gatorades + snacks para fila dos fogos", done: false },
+        { id: "c20", cat: "disney", text: "2 casacos leves para a saída noturna às 23h00", done: false }
+      ],
+      expenses: []
     };
 
-    const INITIAL_EXPENSES = [
-      { id: "exp_01", desc: "Smartwatch (Apple Watch Series 12)", account: "Arq Thalis", usd: 373.43, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Thalis", status: "Pago" },
-      { id: "exp_02", desc: "Ecoshow 11", account: "Arq Luana", usd: 166.62, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Ambos", status: "Pago (Ok)" },
-      { id: "exp_03", desc: "Tênis Thalis e Luana", account: "Arq Thalis", usd: 143.60, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Ambos", status: "Pago (Ok)" },
-      { id: "exp_04", desc: "Reserva Cabana (Pigeon Forge)", account: "Revolut", usd: 468.65, cat: "Hospedagem", stage: "Pigeon Forge (30/12–02/01)", owner: "Ambos", status: "Pago (Ok)" },
-      { id: "exp_05", desc: "Macbook NEO", account: "Arq Thalis", usd: 748.99, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Thalis", status: "Pago (Ok)" },
-      { id: "exp_06", desc: "iPhone 18 Luana", account: "Revolut", usd: 1389.93, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Luana", status: "Pago (Ok)" },
-      { id: "exp_07", desc: "iPhone 18 Thalis (Retirar Florida Mall)", account: "Arq Thalis", usd: 1389.93, cat: "Compras", stage: "Orlando (19/12 Apple Store)", owner: "Thalis", status: "Pago (Retirar 19/12)" },
-      { id: "exp_08", desc: "Bolsa Kipling", account: "Arq Thalis", usd: 105.00, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Luana", status: "Pago (Ok)" },
-      { id: "exp_09", desc: "Tênis Columbia", account: "Arq Thalis", usd: 72.72, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Thalis", status: "Pago" },
-      { id: "exp_10", desc: "Capa Mac", account: "Arq Thalis", usd: 13.90, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Thalis", status: "Pago (Ok)" },
-      { id: "exp_11", desc: "Taxas transferências erradas", account: "Arq Thalis", usd: 13.91, cat: "Outros", stage: "Pré-viagem / Black Friday", owner: "Thalis", status: "Pago (Ok)" },
-      { id: "exp_12", desc: "Produtos Bath & Body Works", account: "Arq Thalis", usd: 55.63, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Luana", status: "Pago (Ok)" },
-      { id: "exp_13", desc: "Toucas (inverno)", account: "Revolut", usd: 14.43, cat: "Compras", stage: "Pré-viagem / Black Friday", owner: "Ambos", status: "Pago" }
-    ];
-
-    const APORTES_POR_CONTA = {
-      "Arq Thalis": 6353.51,
-      "Revolut": 2369.37,
-      "Arq Luana": 840.62
-    };
-
-    // =========================================================================
-    // 3. STATE MANAGEMENT & 5-LAYER PERSISTENCE + LIVE FIREBASE REST SYNC
-    // =========================================================================
-    const STORAGE_KEY = "orlando2026_state_v4";
-    const FB_CFG_KEY = "orlando2026_fb_cfg_v4";
-
-    let uiState = {
-      activeTab: "roteiro",
-      dayFilter: "ALL",
-      expandedSteps: {},
-      personFilter: "ALL",
-      catFilter: "ALL",
-      includeHalfShared: true
-    };
-
-    let appState = {
-      updatedAt: 0,
-      completedSteps: {},
-      checkedBackpack: {},
-      uberExecuted: {}, // { ub_01: { done: true, actual: 33 } }
-      budgetCaps: { ...DEFAULT_BUDGET_CAPS },
-      expenses: JSON.parse(JSON.stringify(INITIAL_EXPENSES))
-    };
-
-    let fbConfig = {
-      databaseURL: DEFAULT_FIREBASE_URL,
-      projectId: DEFAULT_PROJECT_ID,
-      room: DEFAULT_ROOM_ID
-    };
-
-    let syncMeta = {
-      status: "syncing", // syncing | online | error
-      lastSyncText: "Conectando...",
-      isPushing: false,
-      pollTimer: null
-    };
-
-    function getFirebaseEndpoint() {
-      const base = (fbConfig.databaseURL || DEFAULT_FIREBASE_URL).replace(/\/+$/, "");
-      const room = (fbConfig.room || DEFAULT_ROOM_ID).replace(/[^a-zA-Z0-9_-]/g, "");
-      return `${base}/rooms/${room}.json`;
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem("viagem_usa_state_v2");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.steps) && parsed.steps.length > 0) {
+            return {
+              steps: parsed.steps,
+              uberRoutes: parsed.uberRoutes || INITIAL_DATA.uberRoutes,
+              checklist: parsed.checklist || INITIAL_DATA.checklist,
+              expenses: parsed.expenses || []
+            };
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
     }
 
-    function updateSyncBadge(status, text) {
-      syncMeta.status = status;
-      if (text) syncMeta.lastSyncText = text;
-      const pill = document.getElementById("sync-status-pill");
-      if (!pill) return;
-      pill.className = "sync-pill " + (status === "online" ? "online" : status === "error" ? "error" : "syncing");
-      if (status === "online") {
-        pill.textContent = "🟢 Sincronizado ao Vivo";
-      } else if (status === "error") {
-        pill.textContent = "🟠 Offline (Salvo Local)";
-      } else {
-        pill.textContent = "🔄 Sincronizando...";
-      }
-      const modalLast = document.getElementById("modal-last-sync");
-      if (modalLast) modalLast.textContent = syncMeta.lastSyncText;
-    }
+    let state = loadInitialState();
+    let roomCode = localStorage.getItem("viagem_usa_room") || "thalis-luana-2026";
+    let currentDayFilter = "all";
+    let expandedAll = false;
+    let expandedCards = {};
+    let isRemoteUpdate = false;
+    let roomRef = null;
 
     function showToast(msg) {
-      const el = document.getElementById("toast");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
     }
 
-    // IndexedDB helpers
-    function saveToIndexedDB(data) {
-      try {
-        const req = indexedDB.open("Orlando2026DB", 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
-        };
-        req.onsuccess = (e) => {
-          const db = e.target.result;
-          const tx = db.transaction("kv", "readwrite");
-          tx.objectStore("kv").put(JSON.stringify(data), STORAGE_KEY);
-        };
-      } catch (_) {}
-    }
-
-    function loadFromIndexedDB() {
-      return new Promise((resolve) => {
-        try {
-          const req = indexedDB.open("Orlando2026DB", 1);
-          req.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
-          };
-          req.onsuccess = (e) => {
-            const db = e.target.result;
-            const tx = db.transaction("kv", "readonly");
-            const getReq = tx.objectStore("kv").get(STORAGE_KEY);
-            getReq.onsuccess = () => {
-              try { resolve(getReq.result ? JSON.parse(getReq.result) : null); } catch (_) { resolve(null); }
-            };
-            getReq.onerror = () => resolve(null);
-          };
-          req.onerror = () => resolve(null);
-        } catch (_) { resolve(null); }
-      });
-    }
-
-    function encodeStateHash(obj) {
-      try {
-        const json = JSON.stringify(obj);
-        return btoa(unescape(encodeURIComponent(json)));
-      } catch (_) { return ""; }
-    }
-
-    function decodeStateHash(str) {
-      try {
-        const json = decodeURIComponent(escape(atob(str)));
-        return JSON.parse(json);
-      } catch (_) { return null; }
-    }
-
-    function normalizeState(raw) {
-      if (!raw || typeof raw !== "object") return null;
-      return {
-        updatedAt: Number(raw.updatedAt) || Date.now(),
-        completedSteps: raw.completedSteps && typeof raw.completedSteps === "object" ? raw.completedSteps : {},
-        checkedBackpack: raw.checkedBackpack && typeof raw.checkedBackpack === "object" ? raw.checkedBackpack : {},
-        uberExecuted: raw.uberExecuted && typeof raw.uberExecuted === "object" ? raw.uberExecuted : {},
-        budgetCaps: { ...DEFAULT_BUDGET_CAPS, ...(raw.budgetCaps || {}) },
-        expenses: Array.isArray(raw.expenses) && raw.expenses.length > 0 ? raw.expenses : JSON.parse(JSON.stringify(INITIAL_EXPENSES))
-      };
-    }
-
-    function saveLocalAll(stateObj) {
-      const str = JSON.stringify(stateObj);
-      try { localStorage.setItem(STORAGE_KEY, str); } catch (_) {}
-      try { sessionStorage.setItem(STORAGE_KEY, str); } catch (_) {}
-      try { window.name = "ORLANDO2026:" + str; } catch (_) {}
-      saveToIndexedDB(stateObj);
-      try {
-        const hash = encodeStateHash(stateObj);
-        if (hash && hash.length < 32000 && location.protocol.startsWith("http")) {
-          history.replaceState(null, "", "#st=" + hash);
-        }
-      } catch (_) {}
-    }
-
-    async function pushToFirebase(stateObj) {
-      const url = getFirebaseEndpoint();
-      syncMeta.isPushing = true;
-      updateSyncBadge("syncing");
-      try {
-        const res = await fetch(url, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(stateObj)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        updateSyncBadge("online", `Enviado às ${nowStr}`);
-      } catch (err) {
-        updateSyncBadge("error", "Sem conexão nuvem (salvo no aparelho)");
-      } finally {
-        syncMeta.isPushing = false;
-      }
-    }
-
-    async function pullFromFirebase(isInitial = false) {
-      if (syncMeta.isPushing) return;
-      const url = getFirebaseEndpoint();
-      try {
-        const res = await fetch(url + "?t=" + Date.now(), { method: "GET", cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const remoteRaw = await res.json();
-        const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-        if (!remoteRaw) {
-          // Cloud is empty yet: initialize cloud with local state!
-          if (!appState.updatedAt) appState.updatedAt = Date.now();
-          await pushToFirebase(appState);
-          return;
-        }
-
-        const remote = normalizeState(remoteRaw);
-        if (remote && remote.updatedAt > (appState.updatedAt || 0)) {
-          appState = remote;
-          saveLocalAll(appState);
-          renderAll();
-          if (!isInitial) showToast("🔄 Atualizado de outro aparelho!");
-        } else if (isInitial && (appState.updatedAt || 0) > (remote ? remote.updatedAt : 0)) {
-          // Local is newer than cloud: push local up
-          await pushToFirebase(appState);
-        }
-        updateSyncBadge("online", `Sincronizado às ${nowStr}`);
-      } catch (err) {
-        updateSyncBadge("error", "Offline (salvo no aparelho)");
-      }
-    }
-
-    function commitState(toastMsg) {
-      appState.updatedAt = Date.now();
-      saveLocalAll(appState);
-      renderAll();
-      if (toastMsg) showToast(toastMsg);
-      pushToFirebase(appState);
-    }
-
-    async function initPersistence() {
-      // Detect iPadOS Quick Look read-only mode
-      const isQuickLook = location.protocol === "file:" || location.protocol === "applewebdata:" || navigator.userAgent.includes("QuickLook");
-      if (isQuickLook) {
-        const ql = document.getElementById("quicklook-banner");
-        if (ql) ql.style.display = "block";
-      }
-
-      // Load saved custom firebase config if any
-      try {
-        const savedCfg = localStorage.getItem(FB_CFG_KEY);
-        if (savedCfg) {
-          const parsed = JSON.parse(savedCfg);
-          if (parsed.databaseURL) fbConfig = { ...fbConfig, ...parsed };
-        }
-      } catch (_) {}
-
-      // Load from local layers first
-      let bestLocal = null;
-      const candidates = [];
-
-      if (window.__EMBEDDED_STATE__) candidates.push(normalizeState(window.__EMBEDDED_STATE__));
-
-      try {
-        if (location.hash && location.hash.startsWith("#st=")) {
-          candidates.push(decodeStateHash(location.hash.slice(4)));
-        }
-      } catch (_) {}
-
-      try {
-        const ls = localStorage.getItem(STORAGE_KEY);
-        if (ls) candidates.push(normalizeState(JSON.parse(ls)));
-      } catch (_) {}
-
-      try {
-        const ss = sessionStorage.getItem(STORAGE_KEY);
-        if (ss) candidates.push(normalizeState(JSON.parse(ss)));
-      } catch (_) {}
-
-      try {
-        if (window.name && window.name.startsWith("ORLANDO2026:")) {
-          candidates.push(normalizeState(JSON.parse(window.name.slice(12))));
-        }
-      } catch (_) {}
-
-      const idbData = await loadFromIndexedDB();
-      if (idbData) candidates.push(normalizeState(idbData));
-
-      for (const c of candidates) {
-        if (c && (!bestLocal || c.updatedAt >= bestLocal.updatedAt)) {
-          bestLocal = c;
-        }
-      }
-
-      if (bestLocal) {
-        appState = bestLocal;
-      }
-
-      renderAll();
-
-      // Immediately pull from Firebase Realtime Database
-      await pullFromFirebase(true);
-
-      // Poll every 3 seconds for real-time cross-device updates
-      syncMeta.pollTimer = setInterval(() => {
-        if (document.visibilityState === "visible") {
-          pullFromFirebase(false);
-        }
-      }, 3000);
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") pullFromFirebase(false);
-      });
-      window.addEventListener("focus", () => pullFromFirebase(false));
-    }
-
-    // =========================================================================
-    // 4. FORMATTING & ANALYTICAL CALCULATIONS
-    // =========================================================================
-    function fmtUSD(v) {
-      return "US$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-    function fmtBRL(v) {
-      return "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-    function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function getUberTotals() {
-      let min = 0, avg = 0, max = 0, exec = 0, countDone = 0;
-      UBER_TRIPS.forEach(t => {
-        min += t.min;
-        avg += t.avg;
-        max += t.max;
-        const st = appState.uberExecuted[t.id];
-        if (st && st.done) {
-          countDone++;
-          exec += Number(st.actual ?? t.avg);
-        }
-      });
-      return { min, avg, max, exec, countDone };
-    }
-
-    function computeBudgetAnalytics() {
-      const caps = appState.budgetCaps;
-      const expenses = appState.expenses;
-      const uber = getUberTotals();
-
-      const catSpent = {};
-      Object.keys(caps).forEach(k => catSpent[k] = 0);
-
-      let totalDirectExpenses = 0;
-      let thalisDirect = 0;
-      let luanaDirect = 0;
-      let ambosTotal = 0;
-
-      const byAccount = { "Arq Thalis": 0, "Arq Luana": 0, "Revolut": 0 };
-      let preViagemTotal = 0;
-      let naViagemTotal = 0;
-
-      expenses.forEach(e => {
-        const val = Number(e.usd) || 0;
-        totalDirectExpenses += val;
-        if (catSpent[e.cat] !== undefined) catSpent[e.cat] += val;
-        else catSpent["Outros"] = (catSpent["Outros"] || 0) + val;
-
-        if (e.owner === "Thalis") thalisDirect += val;
-        else if (e.owner === "Luana") luanaDirect += val;
-        else ambosTotal += val;
-
-        if (byAccount[e.account] !== undefined) byAccount[e.account] += val;
-
-        if ((e.stage || "").toLowerCase().includes("pré-viagem")) preViagemTotal += val;
-        else naViagemTotal += val;
-      });
-
-      // Add executed Uber rides dynamically into Transporte & Ambos (without double counting)
-      if (uber.exec > 0) {
-        catSpent["Transporte"] = (catSpent["Transporte"] || 0) + uber.exec;
-        ambosTotal += uber.exec;
-        naViagemTotal += uber.exec;
-      }
-
-      const totalRealizado = totalDirectExpenses + uber.exec;
-      const saldoLivreCaixa = TOTAL_APORTADO_USD - totalRealizado;
-      const totalOrcado = Object.values(caps).reduce((a, b) => a + Number(b || 0), 0);
-      const reservaTecnica = TOTAL_APORTADO_USD - totalOrcado;
-
-      return {
-        caps,
-        catSpent,
-        totalRealizado,
-        saldoLivreCaixa,
-        totalOrcado,
-        reservaTecnica,
-        thalisDirect,
-        luanaDirect,
-        ambosTotal,
-        thalisEq: thalisDirect + ambosTotal / 2,
-        luanaEq: luanaDirect + ambosTotal / 2,
-        byAccount,
-        preViagemTotal,
-        naViagemTotal,
-        uber
-      };
-    }
-
-    // =========================================================================
-    // 5. RENDERING FUNCTIONS
-    // =========================================================================
-    function renderAll() {
-      renderRoteiro();
-      renderMochila();
-      renderUber();
-      renderOrcamento();
-      updateHeaderProgress();
-    }
-
-    function updateHeaderProgress() {
-      const doneCount = SCHEDULE_STEPS.filter(s => appState.completedSteps[s.id]).length;
-      const pct = Math.round((doneCount / SCHEDULE_STEPS.length) * 100);
-      const sub = document.getElementById("header-subtitle");
-      if (sub) {
-        sub.textContent = `19/12 a 06/01 • Roteiro: ${doneCount}/${SCHEDULE_STEPS.length} (${pct}%)`;
-      }
-    }
-
-    function renderRoteiro() {
-      const container = document.getElementById("tab-roteiro");
-      if (!container) return;
-
-      const total = SCHEDULE_STEPS.length;
-      const doneCount = SCHEDULE_STEPS.filter(s => appState.completedSteps[s.id]).length;
-      const pct = Math.round((doneCount / total) * 100);
-      const nextStep = SCHEDULE_STEPS.find(s => !appState.completedSteps[s.id]);
-
-      const days = [
-        { key: "ALL", label: `Todos (${total})` },
-        { key: "19/12", label: "19/12 Chegada" },
-        { key: "20/12", label: "20/12 Universal" },
-        { key: "21/12", label: "21/12 Magic Kingdom" },
-        { key: "22/12", label: "22/12 Boca Raton" },
-        { key: "23-27/12", label: "23–27/12 Flórida & NBA" },
-        { key: "28-29/12", label: "28–29/12 Atlanta" },
-        { key: "30/12-02/01", label: "30/12–02/01 Cabana" },
-        { key: "03-06/01", label: "03–06/01 Retorno" }
-      ];
-
-      const filtered = uiState.dayFilter === "ALL"
-        ? SCHEDULE_STEPS
-        : SCHEDULE_STEPS.filter(s => s.dayKey === uiState.dayFilter);
-
-      let nowHtml = "";
-      if (nextStep) {
-        nowHtml = `
-          <div class="now-card">
-            <div class="now-label">📍 Onde Estamos Agora • Próxima Etapa (${doneCount}/${total} concluídas)</div>
-            <div class="now-title">${esc(nextStep.title)}</div>
-            <div class="now-meta">🗓️ ${esc(nextStep.dayLabel)} às ${esc(nextStep.time)} • 📌 ${esc(nextStep.venue)}</div>
-            <div class="now-actions">
-              <button class="btn btn-white btn-sm" data-action="toggle-step" data-id="${nextStep.id}">✅ Concluir Etapa Atual</button>
-              <button class="btn btn-header btn-sm" data-action="expand-only-step" data-id="${nextStep.id}">Ver Detalhes</button>
-            </div>
-          </div>
-        `;
+    function copyText(text, label = "Copiado!") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
       } else {
-        nowHtml = `
-          <div class="now-card" style="background:linear-gradient(135deg,#065f46,#059669);">
-            <div class="now-label">🎉 Viagem 100% Concluída!</div>
-            <div class="now-title">Todas as ${total} etapas do roteiro foram concluídas!</div>
-          </div>
-        `;
+        fallbackCopy(text, label);
       }
-
-      const chipsHtml = days.map(d => `
-        <button class="chip ${uiState.dayFilter === d.key ? "active" : ""}" data-action="filter-day" data-day="${d.key}">
-          ${esc(d.label)}
-        </button>
-      `).join("");
-
-      const anyExpanded = filtered.some(s => uiState.expandedSteps[s.id]);
-
-      const listHtml = filtered.map((s, idx) => {
-        const isDone = !!appState.completedSteps[s.id];
-        const isOpen = !!uiState.expandedSteps[s.id];
-        const stepNum = SCHEDULE_STEPS.findIndex(x => x.id === s.id) + 1;
-
-        return `
-          <div class="step-card ${isDone ? "done" : ""}">
-            <div class="step-header" data-action="toggle-expand-step" data-id="${s.id}">
-              <button class="step-check-btn" data-action="toggle-step" data-id="${s.id}" title="Marcar concluído">
-                ${isDone ? "✓" : ""}
-              </button>
-              <div class="step-main">
-                <div class="step-top-meta">
-                  <span class="badge badge-gray">#${stepNum}</span>
-                  <span class="badge badge-blue">${esc(s.dayLabel)} • ${esc(s.time)}</span>
-                  <span class="badge ${s.badgeClass}">${esc(s.badge)}</span>
-                </div>
-                <div class="step-title">${esc(s.title)}</div>
-                <div class="step-sub">📌 ${esc(s.venue)} — ${esc(s.summary)}</div>
-              </div>
-              <div class="step-chevron">${isOpen ? "Fechar ▴" : "Detalhes ▾"}</div>
-            </div>
-            ${isOpen ? `
-              <div class="step-body">
-                <div class="detail-box">
-                  <div style="font-weight:800;margin-bottom:4px;color:var(--primary);">📋 Orientações & Logística:</div>
-                  <div>${esc(s.details)}</div>
-                  ${s.address ? `<div style="margin-top:8px;font-size:12px;color:var(--accent);font-weight:700;">📍 Endereço: ${esc(s.address)}</div>` : ""}
-                </div>
-                <div class="detail-actions">
-                  <button class="btn ${isDone ? "btn-ghost" : "btn-success"}" style="flex:1;" data-action="toggle-step" data-id="${s.id}">
-                    ${isDone ? "↩️ Reabrir Etapa" : "✅ Marcar Etapa como Concluída"}
-                  </button>
-                  ${s.address ? `<button class="btn btn-outline" data-action="copy-text" data-text="${esc(s.address)}">📋 Copiar Endereço</button>` : ""}
-                </div>
-              </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
-
-      container.innerHTML = `
-        ${nowHtml}
-        <div class="card" style="padding:12px 14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;">
-            <span>Progresso Geral do Roteiro</span>
-            <span>${doneCount} de ${total} etapas (${pct}%)</span>
-          </div>
-          <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%;"></div></div>
-        </div>
-        <div class="chips-scroll">${chipsHtml}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Toque no card para abrir os detalhes</span>
-          <button class="btn btn-outline btn-sm" data-action="toggle-expand-all">
-            ${anyExpanded ? "▴ Recolher Todos" : "▾ Expandir Todos"}
-          </button>
-        </div>
-        ${listHtml}
-      `;
     }
 
-    function renderMochila() {
-      const container = document.getElementById("tab-mochila");
-      if (!container) return;
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(label);
+    }
 
-      const walmartAlreadyAdded = appState.expenses.some(e => e.id === "exp_walmart_parques");
+    function connectFirebase() {
+      try {
+        if (typeof firebase === "undefined") return;
+        if (!firebase.apps.length) {
+          firebase.initializeApp({ databaseURL: "https://viagem-usa-default-rtdb.firebaseio.com" });
+        }
+        const db = firebase.database();
+        if (roomRef) roomRef.off();
+        document.getElementById("roomCodeInput").value = roomCode;
+        roomRef = db.ref("rooms/" + roomCode);
 
-      const groupsHtml = BACKPACK_GROUPS.map(grp => {
-        const doneInGrp = grp.items.filter(i => appState.checkedBackpack[i.id]).length;
-        const pct = Math.round((doneInGrp / grp.items.length) * 100);
+        db.ref(".info/connected").on("value", (snap) => {
+          const badge = document.getElementById("syncBadge");
+          const dot = document.getElementById("syncDot");
+          const txt = document.getElementById("syncText");
+          if (snap.val() === true) {
+            badge.className = "flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
+            dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+            txt.textContent = "Sincronizado ao Vivo";
+          } else {
+            badge.className = "flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30";
+            dot.className = "w-2 h-2 rounded-full bg-amber-400";
+            txt.textContent = "Offline (Salvo Local)";
+          }
+        });
 
-        const itemsHtml = grp.items.map(item => {
-          const checked = !!appState.checkedBackpack[item.id];
-          return `
-            <div class="chk-item ${checked ? "done" : ""}" data-action="toggle-backpack" data-id="${item.id}">
-              <div class="chk-box">${checked ? "✓" : ""}</div>
-              <div style="flex:1;">
-                <div class="chk-label" style="font-size:13px;font-weight:700;">${esc(item.text)}</div>
-                <div style="font-size:11px;color:var(--text-muted);">${esc(item.note)}</div>
-              </div>
-            </div>
-          `;
-        }).join("");
+        roomRef.once("value").then((snapshot) => {
+          if (!snapshot.exists()) {
+            roomRef.set(state);
+          }
+        });
 
+        roomRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (val && Array.isArray(val.steps) && val.steps.length > 0) {
+            isRemoteUpdate = true;
+            state = {
+              steps: val.steps,
+              uberRoutes: val.uberRoutes || INITIAL_DATA.uberRoutes,
+              checklist: val.checklist || INITIAL_DATA.checklist,
+              expenses: val.expenses || []
+            };
+            localStorage.setItem("viagem_usa_state_v2", JSON.stringify(state));
+            renderAll();
+            isRemoteUpdate = false;
+          }
+        });
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem("viagem_usa_state_v2", JSON.stringify(state));
+      renderAll();
+      if (!isRemoteUpdate && roomRef) {
+        roomRef.set(state).catch(() => {});
+      }
+    }
+
+    function switchTab(tab) {
+      ["roteiro", "uber", "mochila", "orcamento"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("nav-" + t);
+        btn.className = t === tab
+          ? "nav-btn flex flex-col items-center justify-center text-blue-600 font-bold text-xs"
+          : "nav-btn flex flex-col items-center justify-center text-slate-500 font-medium text-xs";
+      });
+    }
+
+    function setDayFilter(day) {
+      currentDayFilter = day;
+      document.querySelectorAll(".day-pill").forEach(btn => {
+        const active = btn.getAttribute("data-day") === day;
+        btn.className = active
+          ? "day-pill active px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white whitespace-nowrap shadow-sm"
+          : "day-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 whitespace-nowrap";
+      });
+      renderItinerary();
+    }
+
+    function toggleExpandAll() {
+      expandedAll = !expandedAll;
+      document.getElementById("expandAllBtn").textContent = expandedAll ? "Recolher Todos" : "Expandir Todos";
+      renderItinerary();
+    }
+
+    function toggleCardDetail(id) {
+      expandedCards[id] = !expandedCards[id];
+      renderItinerary();
+    }
+
+    function toggleStep(id) {
+      const s = state.steps.find(x => x.id === id);
+      if (s) {
+        s.done = !s.done;
+        saveState();
+      }
+    }
+
+    function renderItinerary() {
+      const banner = document.getElementById("upgradeBanner");
+      if (banner) {
+        banner.classList.toggle("hidden", state.steps.length >= 29);
+      }
+
+      const list = document.getElementById("itineraryList");
+      const filtered = currentDayFilter === "all"
+        ? state.steps
+        : state.steps.filter(s => s.day === currentDayFilter);
+
+      const doneCount = state.steps.filter(s => s.done).length;
+      const total = state.steps.length || 1;
+      const pct = Math.round((doneCount / total) * 100);
+      document.getElementById("progressLabel").textContent = `${doneCount} / ${state.steps.length} etapas (${pct}%)`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      const nextStep = state.steps.find(s => !s.done);
+      document.getElementById("nextStepLabel").textContent = nextStep
+        ? `👉 Próxima: #${nextStep.id} ${nextStep.title}`
+        : "🎉 Todas as etapas concluídas!";
+
+      list.innerHTML = filtered.map(s => {
+        const isOpen = expandedAll || !!expandedCards[s.id];
         return `
-          <div class="card">
-            <div class="section-title">
-              <span>${esc(grp.title)}</span>
-              <span class="badge ${doneInGrp === grp.items.length ? "badge-green" : "badge-blue"}">${doneInGrp}/${grp.items.length}</span>
-            </div>
-            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${esc(grp.subtitle)}</div>
-            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%;"></div></div>
-            ${grp.hasBudgetShortcut ? `
-              <div style="margin:10px 0;">
-                <button class="btn ${walmartAlreadyAdded ? "btn-ghost" : "btn-success"} btn-sm btn-block" data-action="add-walmart-expense">
-                  ${walmartAlreadyAdded ? "✅ US$ 40,00 do Walmart já lançado no Orçamento" : "💸 Lançar US$ 40,00 no Orçamento (Alimentação • Ambos)"}
-                </button>
+          <div class="bg-white rounded-xl p-3.5 shadow-sm border ${s.done ? 'border-slate-200 card-done' : 'border-slate-200'} transition">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleStep(${s.id})"
+                class="mt-1 w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">#${s.id} • ${s.dateLabel}</span>
+                  <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">${s.time}</span>
+                </div>
+                <div class="step-title text-sm font-bold text-slate-900 leading-snug">${s.title}</div>
+                <div class="text-xs font-medium text-slate-500 mt-0.5">📍 ${s.place}</div>
+
+                <div class="flex items-center gap-2 mt-2">
+                  <button onclick="toggleCardDetail(${s.id})" class="text-[11px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-md">
+                    ${isOpen ? "Ocultar detalhes ▴" : "Detalhes ▾"}
+                  </button>
+                  ${s.copyAddr ? `
+                    <button onclick="copyText('${s.copyAddr.replace(/'/g, "\'")}', '📍 Endereço copiado!')" class="text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-md">
+                      📋 Copiar Endereço
+                    </button>
+                  ` : ""}
+                </div>
+
+                ${isOpen ? `<p class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">${s.detail}</p>` : ""}
               </div>
-            ` : ""}
-            <div>${itemsHtml}</div>
+            </div>
           </div>
         `;
       }).join("");
-
-      container.innerHTML = groupsHtml;
     }
 
     function renderUber() {
-      const container = document.getElementById("tab-uber");
-      if (!container) return;
-
-      const u = getUberTotals();
-
-      const tripsHtml = UBER_TRIPS.map((t, idx) => {
-        const st = appState.uberExecuted[t.id] || { done: false, actual: t.avg };
-        return `
-          <div class="step-card ${st.done ? "done" : ""}" style="padding:12px 14px;">
-            <div style="display:flex;align-items:flex-start;gap:10px;">
-              <button class="step-check-btn" data-action="toggle-uber" data-id="${t.id}">
-                ${st.done ? "✓" : ""}
-              </button>
-              <div style="flex:1;">
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
-                  <span class="badge badge-gray">Trecho ${idx + 1}</span>
-                  <span class="badge badge-blue">${esc(t.date)}</span>
-                </div>
-                <div class="step-title" style="font-size:13px;">${esc(t.route)}</div>
-                <div style="font-size:11px;color:var(--text-muted);">
-                  Estimativa: Mín ${fmtUSD(t.min)} • Médio <strong>${fmtUSD(t.avg)}</strong> • Máx ${fmtUSD(t.max)}
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
-                  <span style="font-size:11px;font-weight:700;color:var(--text-muted);">Valor real (US$):</span>
-                  <input type="number" step="0.01" class="input" style="width:96px;padding:5px 8px;font-size:13px;"
-                    value="${Number(st.actual ?? t.avg).toFixed(2)}"
-                    data-action="change-uber-val" data-id="${t.id}" />
-                </div>
-              </div>
-            </div>
+      const container = document.getElementById("uberList");
+      container.innerHTML = state.uberRoutes.map((r, idx) => `
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">${r.date}</span>
+            <span class="text-xs font-extrabold text-emerald-700">${r.cost}</span>
           </div>
-        `;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="kpi-grid cols-4">
-          <div class="kpi-box">
-            <div class="kpi-lbl">Mínimo Orlando</div>
-            <div class="kpi-val">${fmtUSD(u.min)}</div>
-            <div class="kpi-sub">${fmtBRL(u.min * EXCHANGE_RATE)}</div>
+          <div class="text-sm font-bold text-slate-900">${idx + 1}. ${r.title}</div>
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="bg-blue-50 text-blue-700 font-semibold px-2 py-0.5 rounded border border-blue-100">🚘 ${r.car}</span>
+            <span class="bg-amber-50 text-amber-800 font-medium px-2 py-0.5 rounded border border-amber-100">🧳 ${r.bags}</span>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-lbl">Médio Previsto</div>
-            <div class="kpi-val" style="color:var(--accent);">${fmtUSD(u.avg)}</div>
-            <div class="kpi-sub">${fmtBRL(u.avg * EXCHANGE_RATE)}</div>
+          <div class="bg-slate-50 rounded-lg p-2.5 text-[11px] text-slate-600 space-y-1 border border-slate-100">
+            <div><b>Origem:</b> ${r.origin}</div>
+            <div><b>Destino:</b> ${r.dest}</div>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-lbl">Máximo Previsto</div>
-            <div class="kpi-val">${fmtUSD(u.max)}</div>
-            <div class="kpi-sub">${fmtBRL(u.max * EXCHANGE_RATE)}</div>
-          </div>
-          <div class="kpi-box" style="background:var(--emerald-soft);border-color:#a7f3d0;">
-            <div class="kpi-lbl" style="color:#065f46;">Executado (${u.countDone}/9)</div>
-            <div class="kpi-val" style="color:#059669;">${fmtUSD(u.exec)}</div>
-            <div class="kpi-sub" style="color:#047857;">Soma auto em Transporte</div>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button onclick="copyText('${r.origin.replace(/'/g, "\'")}', '📍 Origem copiada!')" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 py-2 rounded-lg border border-slate-300">
+              📋 Copiar Origem
+            </button>
+            <button onclick="copyText('${r.dest.replace(/'/g, "\'")}', '🏁 Destino copiado!')" class="text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg">
+              📋 Copiar Destino
+            </button>
           </div>
         </div>
-        <div class="card">
-          <div class="section-title">
-            <span>🚗 Trechos Uber Programados (Orlando 19–22/12)</span>
-          </div>
-          <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
-            Ao marcar um trecho como concluído, o valor real é somado automaticamente na categoria <strong>Transporte</strong> (e dividido em <strong>Ambos</strong>) na aba Orçamento, sem duplicidade.
-          </div>
-          ${tripsHtml}
-        </div>
-      `;
-    }
-
-    function renderOrcamento() {
-      const container = document.getElementById("tab-orcamento");
-      if (!container) return;
-
-      const a = computeBudgetAnalytics();
-      const comprasLivre = Math.max(0, (a.caps["Compras"] || 0) - (a.catSpent["Compras"] || 0));
-
-      // Person Cards (Clickable to filter & open Spotlight)
-      const pf = uiState.personFilter;
-      const personCardsHtml = `
-        <div class="kpi-grid cols-4">
-          <div class="kpi-box clickable ${pf === "ALL" ? "selected" : ""}" data-action="select-person" data-person="ALL">
-            <div class="kpi-lbl">🌐 Todos os Gastos</div>
-            <div class="kpi-val">${fmtUSD(a.totalRealizado)}</div>
-            <div class="kpi-sub">${fmtBRL(a.totalRealizado * EXCHANGE_RATE)}</div>
-          </div>
-          <div class="kpi-box clickable ${pf === "Thalis" ? "selected" : ""}" data-action="select-person" data-person="Thalis">
-            <div class="kpi-lbl">👨 Thalis (Direto)</div>
-            <div class="kpi-val" style="color:var(--accent);">${fmtUSD(a.thalisDirect)}</div>
-            <div class="kpi-sub">Cota c/ 50% Ambos: ${fmtUSD(a.thalisEq)}</div>
-          </div>
-          <div class="kpi-box clickable ${pf === "Luana" ? "selected" : ""}" data-action="select-person" data-person="Luana">
-            <div class="kpi-lbl">👩 Luana (Direto)</div>
-            <div class="kpi-val" style="color:var(--purple);">${fmtUSD(a.luanaDirect)}</div>
-            <div class="kpi-sub">Cota c/ 50% Ambos: ${fmtUSD(a.luanaEq)}</div>
-          </div>
-          <div class="kpi-box clickable ${pf === "Ambos" ? "selected" : ""}" data-action="select-person" data-person="Ambos">
-            <div class="kpi-lbl">💑 Ambos (Casal)</div>
-            <div class="kpi-val" style="color:var(--emerald);">${fmtUSD(a.ambosTotal)}</div>
-            <div class="kpi-sub">50% cada = ${fmtUSD(a.ambosTotal / 2)}</div>
-          </div>
-        </div>
-      `;
-
-      // Spotlight Panel when a specific person or ALL is selected
-      let spotlightHtml = "";
-      if (pf !== "ALL") {
-        const directVal = pf === "Thalis" ? a.thalisDirect : pf === "Luana" ? a.luanaDirect : a.ambosTotal;
-        const eqVal = pf === "Thalis" ? a.thalisEq : pf === "Luana" ? a.luanaEq : a.ambosTotal;
-        const icon = pf === "Thalis" ? "👨" : pf === "Luana" ? "👩" : "💑";
-        const showHalfToggle = (pf === "Thalis" || pf === "Luana");
-
-        spotlightHtml = `
-          <div class="card" style="border:2px solid var(--accent);background:var(--accent-soft);">
-            <div class="section-title" style="margin-bottom:6px;">
-              <span>🔍 Detalhamento Individual: ${icon} ${pf}</span>
-              <button class="btn btn-outline btn-sm" data-action="select-person" data-person="ALL">Mostrar Todos</button>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <div>
-                <div style="font-size:13px;font-weight:700;">
-                  Gastos diretos de ${pf}: <strong>${fmtUSD(directVal)}</strong> (${fmtBRL(directVal * EXCHANGE_RATE)})
-                </div>
-                ${showHalfToggle ? `
-                  <div style="font-size:12px;color:#1e40af;margin-top:2px;">
-                    + 50% dos gastos de Ambos (${fmtUSD(a.ambosTotal / 2)}): <strong>Cota Equivalente = ${fmtUSD(eqVal)}</strong> (${fmtBRL(eqVal * EXCHANGE_RATE)})
-                  </div>
-                ` : ""}
-              </div>
-              ${showHalfToggle ? `
-                <button class="btn btn-white btn-sm" data-action="toggle-include-shared">
-                  ${uiState.includeHalfShared ? "✅ Mostrando Diretos + Ambos" : "➕ Incluir Itens de Ambos"}
-                </button>
-              ` : ""}
-            </div>
-          </div>
-        `;
-      }
-
-      // Analytical Panel 1: Category Budget vs Actual vs Free
-      const catRowsHtml = Object.keys(a.caps).map(cat => {
-        const cap = Number(a.caps[cat] || 0);
-        const spent = Number(a.catSpent[cat] || 0);
-        const free = cap - spent;
-        const pct = cap > 0 ? Math.min(100, Math.round((spent / cap) * 100)) : 100;
-        const barColor = free < 0 ? "var(--rose)" : cat === "Compras" ? "var(--emerald)" : "var(--accent)";
-
-        return `
-          <div style="padding:9px 0;border-bottom:1px solid var(--border);">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
-              <span>${esc(cat)}</span>
-              <span style="color:${free < 0 ? "var(--rose)" : "var(--emerald)"};">
-                ${free >= 0 ? `Livre: ${fmtUSD(free)}` : `Estouro: ${fmtUSD(Math.abs(free))}`}
-              </span>
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:2px;">
-              <span>Gasto: ${fmtUSD(spent)} de ${fmtUSD(cap)} (${pct}%)</span>
-              <span>${fmtBRL(free * EXCHANGE_RATE)} livres</span>
-            </div>
-            <div class="progress-wrap" style="height:6px;margin:5px 0 0;">
-              <div class="progress-fill" style="width:${pct}%;background:${barColor};"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      // Analytical Panel 2: Account & Timing Breakdown
-      const accountRowsHtml = Object.keys(APORTES_POR_CONTA).map(acc => {
-        const ap = APORTES_POR_CONTA[acc];
-        const sp = a.byAccount[acc] || 0;
-        return `
-          <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--border);">
-            <span><strong>${esc(acc)}</strong></span>
-            <span>Gasto: <strong>${fmtUSD(sp)}</strong> <span style="color:var(--text-muted);">(Aporte ref: ${fmtUSD(ap)})</span></span>
-          </div>
-        `;
-      }).join("");
-
-      // Filtered Expense List
-      let filteredExpenses = appState.expenses.filter(e => {
-        if (uiState.catFilter !== "ALL" && e.cat !== uiState.catFilter) return false;
-        if (pf === "ALL") return true;
-        if (pf === "Ambos") return e.owner === "Ambos";
-        if (uiState.includeHalfShared) {
-          return e.owner === pf || e.owner === "Ambos";
-        }
-        return e.owner === pf;
-      });
-
-      const expListHtml = filteredExpenses.map(e => {
-        const ownerBadge = e.owner === "Thalis"
-          ? `<span class="badge badge-blue">👨 Thalis</span>`
-          : e.owner === "Luana"
-            ? `<span class="badge badge-purple">👩 Luana</span>`
-            : `<span class="badge badge-green">💑 Ambos</span>`;
-
-        return `
-          <div class="exp-card">
-            <div style="flex:1;min-width:0;">
-              <div class="exp-title">${esc(e.desc)}</div>
-              <div class="exp-meta">
-                ${ownerBadge}
-                <span class="badge badge-gray">${esc(e.cat)}</span>
-                <span class="badge badge-amber">${esc(e.account)}</span>
-                <span style="font-size:11px;color:var(--text-muted);">${esc(e.stage)}</span>
-              </div>
-            </div>
-            <div class="exp-right">
-              <div class="exp-usd">${fmtUSD(e.usd)}</div>
-              <div class="exp-brl">${fmtBRL(e.usd * EXCHANGE_RATE)}</div>
-              <div style="display:flex;gap:5px;justify-content:flex-end;">
-                <button class="btn btn-ghost btn-sm" data-action="cycle-owner" data-id="${e.id}" title="Trocar responsável">🔄 Pessoa</button>
-                <button class="btn btn-danger btn-sm" data-action="delete-expense" data-id="${e.id}" title="Excluir">🗑️</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      const catFilterChips = ["ALL", ...Object.keys(a.caps)].map(c => `
-        <button class="chip ${uiState.catFilter === c ? "active" : ""}" data-action="filter-cat" data-cat="${esc(c)}">
-          ${c === "ALL" ? "Todas Categorias" : esc(c)}
-        </button>
       `).join("");
-
-      container.innerHTML = `
-        <!-- Top Cash Summary -->
-        <div class="kpi-grid cols-4">
-          <div class="kpi-box">
-            <div class="kpi-lbl">Total Aportado</div>
-            <div class="kpi-val">${fmtUSD(TOTAL_APORTADO_USD)}</div>
-            <div class="kpi-sub">${fmtBRL(TOTAL_APORTADO_BRL)} (R$ 5,6043)</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-lbl">Total Realizado</div>
-            <div class="kpi-val" style="color:var(--rose);">${fmtUSD(a.totalRealizado)}</div>
-            <div class="kpi-sub">${fmtBRL(a.totalRealizado * EXCHANGE_RATE)}</div>
-          </div>
-          <div class="kpi-box" style="background:var(--emerald-soft);border-color:#a7f3d0;">
-            <div class="kpi-lbl" style="color:#065f46;">Livre Compras Viagem</div>
-            <div class="kpi-val" style="color:#059669;">${fmtUSD(comprasLivre)}</div>
-            <div class="kpi-sub" style="color:#047857;">Teto Compras: ${fmtUSD(a.caps["Compras"])}</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-lbl">Saldo Livre em Caixa</div>
-            <div class="kpi-val" style="color:var(--accent);">${fmtUSD(a.saldoLivreCaixa)}</div>
-            <div class="kpi-sub">Reserva téc.: ${fmtUSD(a.reservaTecnica)}</div>
-          </div>
-        </div>
-
-        <!-- Person Division Cards -->
-        <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">
-          👥 Divisão por Pessoa (Toque em um card para filtrar e abrir o detalhamento individual):
-        </div>
-        ${personCardsHtml}
-        ${spotlightHtml}
-
-        <!-- Analytical Breakdown -->
-        <div class="card">
-          <div class="section-title">
-            <span>📊 Painel Analítico • Orçado vs. Realizado vs. Livre</span>
-            <button class="btn btn-outline btn-sm" data-action="open-caps-modal">✏️ Ajustar Tetos</button>
-          </div>
-          ${catRowsHtml}
-          <div style="margin-top:12px;display:grid;grid-template-columns:1fr;gap:10px;">
-            <div class="detail-box" style="margin:0;">
-              <div style="font-size:12px;font-weight:800;margin-bottom:4px;">💳 Gastos por Conta Internacional</div>
-              ${accountRowsHtml}
-            </div>
-            <div class="detail-box" style="margin:0;">
-              <div style="font-size:12px;font-weight:800;margin-bottom:4px;">🗓️ Momento do Gasto</div>
-              <div style="font-size:12px;display:flex;justify-content:space-between;">
-                <span>Pré-Viagem / Black Friday: <strong>${fmtUSD(a.preViagemTotal)}</strong></span>
-                <span>Na Viagem (EUA): <strong>${fmtUSD(a.naViagemTotal)}</strong></span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Add Expense Form -->
-        <div class="card">
-          <div class="section-title"><span>➕ Novo Lançamento de Gasto</span></div>
-          <form id="new-expense-form" class="form-grid">
-            <input id="exp-desc" class="input" placeholder="Descrição (ex.: Almoço Universal, Tênis Nike...)" required />
-            <input id="exp-usd" type="number" step="0.01" class="input" placeholder="Valor em Dólar (US$)" required />
-            <select id="exp-owner" class="select">
-              <option value="Ambos">💑 Ambos (Casal)</option>
-              <option value="Thalis">👨 Thalis</option>
-              <option value="Luana">👩 Luana</option>
-            </select>
-            <select id="exp-cat" class="select">
-              <option value="Compras">🛍️ Compras</option>
-              <option value="Alimentação">🍔 Alimentação</option>
-              <option value="Transporte">🚗 Transporte</option>
-              <option value="Parques & Ingressos">🎟️ Parques & Ingressos</option>
-              <option value="Hospedagem">🏨 Hospedagem</option>
-              <option value="Outros">🧾 Outros</option>
-            </select>
-            <select id="exp-account" class="select">
-              <option value="Revolut">💳 Revolut</option>
-              <option value="Arq Thalis">💳 Arq Thalis</option>
-              <option value="Arq Luana">💳 Arq Luana</option>
-            </select>
-            <input id="exp-stage" class="input" value="Na Viagem (EUA)" placeholder="Etapa / Local" />
-            <button type="submit" class="btn btn-primary" style="grid-column: 1 / -1;">💾 Adicionar Gasto & Sincronizar</button>
-          </form>
-        </div>
-
-        <!-- Expense List -->
-        <div class="card">
-          <div class="section-title">
-            <span>🧾 Lançamentos (${filteredExpenses.length})</span>
-            <button class="btn btn-success btn-sm" data-action="copy-whatsapp-summary">📲 Copiar Resumo WhatsApp</button>
-          </div>
-          <div class="chips-scroll">${catFilterChips}</div>
-          ${a.uber.exec > 0 ? `
-            <div class="exp-card" style="background:var(--emerald-soft);border-color:#a7f3d0;">
-              <div>
-                <div class="exp-title">🚗 Uber Orlando Executados (${a.uber.countDone} trechos)</div>
-                <div class="exp-meta">
-                  <span class="badge badge-green">💑 Ambos</span>
-                  <span class="badge badge-gray">Transporte</span>
-                  <span style="font-size:11px;color:#065f46;">Calculado automaticamente da aba Uber</span>
-                </div>
-              </div>
-              <div class="exp-right">
-                <div class="exp-usd">${fmtUSD(a.uber.exec)}</div>
-                <div class="exp-brl">${fmtBRL(a.uber.exec * EXCHANGE_RATE)}</div>
-              </div>
-            </div>
-          ` : ""}
-          ${expListHtml || `<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:16px;">Nenhum lançamento neste filtro.</div>`}
-        </div>
-      `;
     }
 
-    // =========================================================================
-    // 6. GLOBAL EVENT DELEGATION (TOUCH-SAFE FOR IPAD & IPHONE)
-    // =========================================================================
-    document.addEventListener("click", (ev) => {
-      const target = ev.target.closest("[data-action]");
-      if (!target) return;
-      const action = target.getAttribute("data-action");
-      const id = target.getAttribute("data-id");
-
-      if (action === "switch-tab") {
-        ev.stopPropagation();
-        const tab = target.getAttribute("data-tab");
-        uiState.activeTab = tab;
-        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        const pane = document.getElementById("tab-" + tab);
-        if (pane) pane.classList.add("active");
-        target.classList.add("active");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
+    function toggleCheck(id) {
+      const item = state.checklist.find(x => x.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
       }
+    }
 
-      if (action === "toggle-step") {
-        ev.stopPropagation();
-        appState.completedSteps[id] = !appState.completedSteps[id];
-        commitState(appState.completedSteps[id] ? "✅ Etapa concluída & sincronizada!" : "↩️ Etapa reaberta");
-        return;
-      }
+    function addCheckItem() {
+      const input = document.getElementById("newCheckInput");
+      const cat = document.getElementById("newCheckCat").value;
+      const text = input.value.trim();
+      if (!text) return;
+      state.checklist.push({ id: "c_" + Date.now(), cat, text, done: false });
+      input.value = "";
+      saveState();
+    }
 
-      if (action === "toggle-expand-step") {
-        ev.stopPropagation();
-        uiState.expandedSteps[id] = !uiState.expandedSteps[id];
-        renderRoteiro();
-        return;
-      }
-
-      if (action === "expand-only-step") {
-        ev.stopPropagation();
-        uiState.expandedSteps[id] = true;
-        renderRoteiro();
-        return;
-      }
-
-      if (action === "toggle-expand-all") {
-        ev.stopPropagation();
-        const filtered = uiState.dayFilter === "ALL"
-          ? SCHEDULE_STEPS
-          : SCHEDULE_STEPS.filter(s => s.dayKey === uiState.dayFilter);
-        const anyOpen = filtered.some(s => uiState.expandedSteps[s.id]);
-        filtered.forEach(s => { uiState.expandedSteps[s.id] = !anyOpen; });
-        renderRoteiro();
-        return;
-      }
-
-      if (action === "filter-day") {
-        ev.stopPropagation();
-        uiState.dayFilter = target.getAttribute("data-day");
-        renderRoteiro();
-        return;
-      }
-
-      if (action === "copy-text") {
-        ev.stopPropagation();
-        const txt = target.getAttribute("data-text") || "";
-        navigator.clipboard?.writeText(txt).then(() => showToast("📋 Endereço copiado!"));
-        return;
-      }
-
-      if (action === "toggle-backpack") {
-        ev.stopPropagation();
-        appState.checkedBackpack[id] = !appState.checkedBackpack[id];
-        commitState(appState.checkedBackpack[id] ? "✅ Item marcado!" : "↩️ Item desmarcado");
-        return;
-      }
-
-      if (action === "add-walmart-expense") {
-        ev.stopPropagation();
-        if (appState.expenses.some(e => e.id === "exp_walmart_parques")) {
-          showToast("ℹ️ Esse lançamento já existe no Orçamento.");
-          return;
-        }
-        appState.expenses.unshift({
-          id: "exp_walmart_parques",
-          desc: "Compras Walmart Parques (Água, Isotônicos, Snacks, Capas)",
-          account: "Revolut",
-          usd: 40.00,
-          cat: "Alimentação",
-          stage: "Orlando (19/12 Walmart)",
-          owner: "Ambos",
-          status: "Previsto / Viagem"
-        });
-        commitState("💸 US$ 40,00 lançado em Alimentação (Ambos)!");
-        return;
-      }
-
-      if (action === "toggle-uber") {
-        ev.stopPropagation();
-        const trip = UBER_TRIPS.find(t => t.id === id);
-        const prev = appState.uberExecuted[id] || { done: false, actual: trip ? trip.avg : 0 };
-        appState.uberExecuted[id] = { done: !prev.done, actual: prev.actual };
-        commitState(!prev.done ? "✅ Uber somado ao orçamento!" : "↩️ Uber removido do realizado");
-        return;
-      }
-
-      if (action === "select-person") {
-        ev.stopPropagation();
-        uiState.personFilter = target.getAttribute("data-person");
-        renderOrcamento();
-        return;
-      }
-
-      if (action === "toggle-include-shared") {
-        ev.stopPropagation();
-        uiState.includeHalfShared = !uiState.includeHalfShared;
-        renderOrcamento();
-        return;
-      }
-
-      if (action === "filter-cat") {
-        ev.stopPropagation();
-        uiState.catFilter = target.getAttribute("data-cat");
-        renderOrcamento();
-        return;
-      }
-
-      if (action === "cycle-owner") {
-        ev.stopPropagation();
-        const order = ["Thalis", "Luana", "Ambos"];
-        const exp = appState.expenses.find(x => x.id === id);
-        if (exp) {
-          const nextIdx = (order.indexOf(exp.owner) + 1) % order.length;
-          exp.owner = order[nextIdx];
-          commitState(`👤 Alterado para ${exp.owner}`);
-        }
-        return;
-      }
-
-      if (action === "delete-expense") {
-        ev.stopPropagation();
-        appState.expenses = appState.expenses.filter(x => x.id !== id);
-        commitState("🗑️ Lançamento removido");
-        return;
-      }
-
-      if (action === "copy-whatsapp-summary") {
-        ev.stopPropagation();
-        const a = computeBudgetAnalytics();
-        const comprasLivre = Math.max(0, (a.caps["Compras"] || 0) - (a.catSpent["Compras"] || 0));
-        const msg = [
-          "🇺🇸 *RESUMO ORÇAMENTO VIAGEM EUA (19/12–06/01)*",
-          `💰 Aportado: ${fmtUSD(TOTAL_APORTADO_USD)} (${fmtBRL(TOTAL_APORTADO_BRL)})`,
-          `💸 Realizado: ${fmtUSD(a.totalRealizado)} (${fmtBRL(a.totalRealizado * EXCHANGE_RATE)})`,
-          `🟢 Saldo Livre Caixa: ${fmtUSD(a.saldoLivreCaixa)}`,
-          `🛍️ Livre p/ Compras Viagem: ${fmtUSD(comprasLivre)}`,
-          "",
-          "*👥 Divisão por Pessoa:*",
-          `• 👨 Thalis (direto): ${fmtUSD(a.thalisDirect)} | c/ 50% Ambos: ${fmtUSD(a.thalisEq)}`,
-          `• 👩 Luana (direto): ${fmtUSD(a.luanaDirect)} | c/ 50% Ambos: ${fmtUSD(a.luanaEq)}`,
-          `• 💑 Ambos (casal): ${fmtUSD(a.ambosTotal)}`
-        ].join("\n");
-        navigator.clipboard?.writeText(msg).then(() => showToast("📲 Resumo copiado para WhatsApp!"));
-        return;
-      }
-
-      if (action === "open-caps-modal") {
-        ev.stopPropagation();
-        const fields = document.getElementById("caps-form-fields");
-        fields.innerHTML = Object.keys(appState.budgetCaps).map(cat => `
-          <div>
-            <label style="font-size:12px;font-weight:700;">${esc(cat)} (US$)</label>
-            <input type="number" step="0.01" class="input cap-input" data-cat="${esc(cat)}" value="${Number(appState.budgetCaps[cat]).toFixed(2)}" />
+    function renderChecklist() {
+      const cats = [
+        { key: "previo", label: "💳 Pré-Voo, Cartões & Salas VIP (Antes de Sair)" },
+        { key: "walmart", label: "🛒 Lista de Compras Walmart (19/12)" },
+        { key: "universal", label: "🌎 Mochila Compartilhada — Universal (20/12)" },
+        { key: "disney", label: "🏰 Mochila Compartilhada — Magic Kingdom (21/12)" }
+      ];
+      const container = document.getElementById("checklistContainer");
+      container.innerHTML = cats.map(c => {
+        const items = state.checklist.filter(i => i.cat === c.key);
+        const done = items.filter(i => i.done).length;
+        return `
+          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="text-xs font-bold text-slate-800">${c.label}</h3>
+              <span class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">${done}/${items.length}</span>
+            </div>
+            <div class="space-y-2">
+              ${items.map(i => `
+                <label class="flex items-start gap-2.5 text-xs cursor-pointer ${i.done ? 'line-through text-slate-400' : 'text-slate-700'}">
+                  <input type="checkbox" ${i.done ? "checked" : ""} onchange="toggleCheck('${i.id}')" class="mt-0.5 w-4 h-4 rounded text-blue-600" />
+                  <span class="flex-1">${i.text}</span>
+                </label>
+              `).join("")}
+            </div>
           </div>
-        `).join("");
-        document.getElementById("caps-modal").classList.add("open");
+        `;
+      }).join("");
+    }
+
+    function addExpense() {
+      const desc = document.getElementById("expDesc").value.trim();
+      const curr = document.getElementById("expCurr").value;
+      const val = parseFloat(document.getElementById("expVal").value);
+      if (!desc || isNaN(val) || val <= 0) return;
+      state.expenses.unshift({ id: Date.now(), desc, curr, val, time: new Date().toLocaleDateString("pt-BR") });
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expVal").value = "";
+      saveState();
+    }
+
+    function removeExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+    }
+
+    function renderExpenses() {
+      const exps = state.expenses || [];
+      const sumUsd = exps.filter(e => e.curr === "USD").reduce((acc, e) => acc + e.val, 0);
+      const sumBrl = exps.filter(e => e.curr === "BRL").reduce((acc, e) => acc + e.val, 0);
+      document.getElementById("totalUsd").textContent = `US$ ${sumUsd.toFixed(2).replace(".", ",")}`;
+      document.getElementById("totalBrl").textContent = `R$ ${sumBrl.toFixed(2).replace(".", ",")}`;
+
+      const list = document.getElementById("expenseList");
+      if (exps.length === 0) {
+        list.innerHTML = `<div class="text-center text-xs text-slate-400 py-6 bg-white rounded-xl border border-slate-200">Nenhum gasto lançado ainda.</div>`;
         return;
       }
+      list.innerHTML = exps.map(e => `
+        <div class="bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between text-xs">
+          <div>
+            <div class="font-bold text-slate-800">${e.desc}</div>
+            <div class="text-[11px] text-slate-400">${e.time}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold ${e.curr === 'USD' ? 'text-slate-900' : 'text-emerald-700'}">
+              ${e.curr === 'USD' ? 'US$' : 'R$'} ${e.val.toFixed(2).replace(".", ",")}
+            </span>
+            <button onclick="removeExpense(${e.id})" class="text-red-500 font-bold px-1.5 py-0.5 rounded hover:bg-red-50">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
 
-      if (action === "close-caps-modal") {
-        document.getElementById("caps-modal").classList.remove("open");
-        return;
-      }
+    function renderAll() {
+      renderItinerary();
+      renderUber();
+      renderChecklist();
+      renderExpenses();
+    }
 
-      if (action === "save-caps") {
-        document.querySelectorAll(".cap-input").forEach(inp => {
-          const cat = inp.getAttribute("data-cat");
-          const val = parseFloat(inp.value);
-          if (!isNaN(val) && val >= 0) appState.budgetCaps[cat] = val;
-        });
-        document.getElementById("caps-modal").classList.remove("open");
-        commitState("✅ Tetos atualizados!");
-        return;
-      }
+    function openBackupModal() { document.getElementById("backupModal").classList.remove("hidden"); }
+    function closeBackupModal() { document.getElementById("backupModal").classList.add("hidden"); }
 
-      if (action === "reset-caps") {
-        appState.budgetCaps = { ...DEFAULT_BUDGET_CAPS };
-        document.getElementById("caps-modal").classList.remove("open");
-        commitState("↩️ Tetos padrão restaurados");
-        return;
-      }
+    function changeRoom() {
+      const val = document.getElementById("roomCodeInput").value.trim();
+      if (!val) return;
+      roomCode = val;
+      localStorage.setItem("viagem_usa_room", roomCode);
+      connectFirebase();
+      showToast("✅ Conectado à sala: " + roomCode);
+    }
 
-      if (action === "open-sync-modal") {
-        document.getElementById("modal-fb-url").textContent = fbConfig.databaseURL;
-        document.getElementById("modal-fb-room").textContent = fbConfig.room;
-        document.getElementById("modal-last-sync").textContent = syncMeta.lastSyncText;
-        document.getElementById("fb-config-input").value = JSON.stringify({
-          databaseURL: fbConfig.databaseURL,
-          projectId: fbConfig.projectId
-        });
-        document.getElementById("sync-modal").classList.add("open");
-        return;
-      }
+    function exportBackup() {
+      copyText(JSON.stringify(state), "📤 Backup JSON copiado!");
+    }
 
-      if (action === "close-sync-modal") {
-        document.getElementById("sync-modal").classList.remove("open");
-        return;
-      }
-
-      if (action === "force-sync-now") {
-        pullFromFirebase(false).then(() => showToast("🔄 Sincronização concluída!"));
-        return;
-      }
-
-      if (action === "copy-magic-link") {
-        const cleanUrl = location.origin + location.pathname;
-        navigator.clipboard?.writeText(cleanUrl).then(() => showToast("🔗 Link copiado!"));
-        return;
-      }
-
-      if (action === "download-offline-html") {
-        try {
-          const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace(
-            /window\.__EMBEDDED_STATE__\s*=\s*null;/,
-            "window.__EMBEDDED_STATE__ = " + JSON.stringify(appState) + ";"
-          );
-          const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "orlando_2026_backup_salvo.html";
-          a.click();
-          showToast("📥 Cópia offline baixada!");
-        } catch (err) {
-          showToast("⚠️ Use Copiar Código no Safari");
+    function importBackup() {
+      const raw = prompt("Cole aqui o código JSON do backup:");
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.steps) {
+          state = parsed;
+          saveState();
+          showToast("✅ Backup restaurado com sucesso!");
+          closeBackupModal();
         }
-        return;
+      } catch (e) {
+        alert("JSON inválido.");
       }
+    }
 
-      if (action === "copy-state-code") {
-        navigator.clipboard?.writeText(JSON.stringify(appState)).then(() => showToast("📋 Código JSON copiado!"));
-        return;
-      }
+    function resetAllData() {
+      if (!confirm("Restaurar as 29 etapas padrão (incluindo saída de Goiânia e Salas VIP de Viracopos) e zerar as marcações?")) return;
+      state = JSON.parse(JSON.stringify(INITIAL_DATA));
+      saveState();
+      showToast("🔄 Roteiro padrão atualizado nos 2 aparelhos!");
+      closeBackupModal();
+    }
 
-      if (action === "restore-state-code") {
-        const raw = (document.getElementById("restore-code-input").value || "").trim();
-        if (!raw) return;
-        let parsed = null;
-        if (raw.includes("#st=")) {
-          parsed = decodeStateHash(raw.split("#st=")[1]);
-        } else {
-          try { parsed = JSON.parse(raw); } catch (_) {}
-        }
-        const norm = normalizeState(parsed);
-        if (norm) {
-          appState = norm;
-          commitState("✅ Progresso restaurado & enviado à nuvem!");
-          document.getElementById("sync-modal").classList.remove("open");
-        } else {
-          showToast("⚠️ Código inválido");
-        }
-        return;
-      }
-
-      if (action === "save-fb-config") {
-        const raw = (document.getElementById("fb-config-input").value || "").trim();
-        let nextUrl = "";
-        let nextProj = fbConfig.projectId;
-        if (raw.startsWith("http")) {
-          nextUrl = raw.replace(/\/+$/, "");
-        } else {
-          try {
-            const obj = JSON.parse(raw);
-            if (obj.databaseURL) nextUrl = obj.databaseURL.replace(/\/+$/, "");
-            if (obj.projectId) nextProj = obj.projectId;
-          } catch (_) {}
-        }
-        if (!nextUrl || !nextUrl.startsWith("http")) {
-          showToast("⚠️ Informe uma URL Firebase válida");
-          return;
-        }
-        fbConfig.databaseURL = nextUrl;
-        fbConfig.projectId = nextProj;
-        try { localStorage.setItem(FB_CFG_KEY, JSON.stringify(fbConfig)); } catch (_) {}
-        pullFromFirebase(true).then(() => {
-          showToast("☁️ Firebase reconectado!");
-          document.getElementById("sync-modal").classList.remove("open");
-        });
-        return;
-      }
-
-      if (action === "reset-all-data") {
-        appState = {
-          updatedAt: Date.now(),
-          completedSteps: {},
-          checkedBackpack: {},
-          uberExecuted: {},
-          budgetCaps: { ...DEFAULT_BUDGET_CAPS },
-          expenses: JSON.parse(JSON.stringify(INITIAL_EXPENSES))
-        };
-        commitState("🗑️ Marcações zeradas!");
-        document.getElementById("sync-modal").classList.remove("open");
-        return;
-      }
-    });
-
-    document.addEventListener("change", (ev) => {
-      const target = ev.target;
-      if (target && target.getAttribute("data-action") === "change-uber-val") {
-        const id = target.getAttribute("data-id");
-        const val = parseFloat(target.value);
-        if (!isNaN(val) && val >= 0) {
-          const prev = appState.uberExecuted[id] || { done: false, actual: val };
-          appState.uberExecuted[id] = { done: prev.done, actual: val };
-          commitState("💾 Valor Uber atualizado!");
-        }
-      }
-    });
-
-    document.addEventListener("submit", (ev) => {
-      if (ev.target && ev.target.id === "new-expense-form") {
-        ev.preventDefault();
-        const desc = document.getElementById("exp-desc").value.trim();
-        const usd = parseFloat(document.getElementById("exp-usd").value);
-        const owner = document.getElementById("exp-owner").value;
-        const cat = document.getElementById("exp-cat").value;
-        const account = document.getElementById("exp-account").value;
-        const stage = document.getElementById("exp-stage").value.trim() || "Na Viagem (EUA)";
-        if (!desc || isNaN(usd) || usd <= 0) return;
-
-        appState.expenses.unshift({
-          id: "exp_" + Date.now(),
-          desc,
-          account,
-          usd,
-          cat,
-          stage,
-          owner,
-          status: "Pago"
-        });
-        commitState("💸 Gasto adicionado & sincronizado!");
-      }
-    });
-
-    // Boot
-    initPersistence();
+    renderAll();
+    connectFirebase();
   </script>
 </body>
 </html>
